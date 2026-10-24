@@ -11,7 +11,7 @@ Designed specifically for Android use with a built-in set of electrical engineer
 ## Features
 
 - **Full RPN stack** — 4-level stack display (levels 1–4) with authentic HP behavior
-- **SHIFT key** — press once to access secondary functions shown in amber on each key
+- **SHIFT key** — press once to access secondary functions shown in purple on each key
 - **Electrical engineering equations** — one-tap calculations using stack values
 - **RAD/DEG toggle** — switch angle modes; all trig functions update automatically
 - **Variable storage** — store and recall named variables (STO/RCL)
@@ -92,7 +92,7 @@ Values accumulate on the stack. The stack levels are labeled 1 (bottom/active) t
 
 ### Using SHIFT
 
-1. Press **SHIFT** — the button glows amber and key labels change to their shifted function
+1. Press **SHIFT** — the button lights up, SHF is highlighted on the screen, the keys that have a shifted function get a purple outline, and their labels change to their shifted function
 2. Press any key to execute its shifted function
 3. SHIFT cancels automatically after one key press
 4. Pressing a digit while SHIFT is active cancels SHIFT
@@ -160,8 +160,8 @@ Variables persist for the current browser session. Stored variables appear in th
 ## Angle Mode (RAD / DEG)
 
 - The **RAD/DEG** button is in the top-right of the soft key row
-- Default is **RAD** (radians) — button shows in blue/grey
-- Tap to switch to **DEG** (degrees) — button glows amber
+- Default is **RAD** (radians) — shown as a black LCD-style tab
+- Tap to switch to **DEG** (degrees) — the tab inverts to the light LCD color
 - The status bar in the screen updates to reflect the current mode
 - All trig functions (SIN, COS, TAN, ASIN, ACOS, ATAN) use the selected mode
 

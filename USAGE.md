@@ -91,8 +91,8 @@ R3 ENTER  SWAP  +        ← add R3 in series
 ## Angle Mode
 
 - Tap the **RAD/DEG** button (top row, far right) to toggle
-- **RAD** = blue/grey button, status bar shows RAD
-- **DEG** = amber button, status bar shows DEG
+- **RAD** = black tab, status bar shows RAD
+- **DEG** = light (inverted) tab, status bar shows DEG
 - Affects: SIN, COS, TAN, ASIN, ACOS, ATAN
 
 ---

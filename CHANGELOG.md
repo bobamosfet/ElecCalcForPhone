@@ -4,7 +4,21 @@ All notable changes to the HP 48 G+ Simulator are documented here.
 
 ---
 
-## [1.4.0] — Current
+## [1.5.0] — Current
+
+### Changed
+- **New look** modeled on a real HP 48 emulator: gray-green LCD with dark text, glossy dark keys with thick black borders, condensed bold key font
+- Number pad now sits on a slate-blue panel
+- Soft keys redrawn as black LCD-style label tabs above pale buttons
+- Shifted labels and the SHIFT key are now purple (was amber); active toggles such as ENG use teal
+- RAD/DEG: DEG is shown as an inverted (light) tab; SHF status is shown as an inverted tag on the screen
+- Equation, variable and DUPN pop-ups restyled to match; equation results appear on an LCD-style strip
+- Added a `theme-color` meta tag so the Android status bar matches
+- No changes to calculator behavior
+
+---
+
+## [1.4.0]
 
 ### Added
 - **LC resonance frequency** equation button (`f = 1 / (2π × √(L × C))`)
