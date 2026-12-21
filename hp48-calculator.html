@@ -1,746 +1,1817 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>HP 48 G+</title>
+<html lang="en"><head><meta charset="utf-8"><title>HP 48G Calculator</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#4b5563">
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-
-:root {
-  --bg: #22222e; --bg2: #18181f; --scr: #152015; --scrtxt: #9cd84a; --scrdim: #3a6018;
-  --kbg: #2a2a3a; --ktop: #383848; --kenter: #12304a; --kentop: #1a4060;
-  --kop: #382216; --koptop: #4a2e1a; --kred: #4a1414; --kredtop: #5e1a1a;
-  --kshift: #3a2a00; --kshifttop: #4e3a00;
-  --amber: #e8980a; --blue: #5090d0; --txt: #dde0f0;
-}
-
-html, body {
-  height: 100%; width: 100%; background: #0e0e14;
-  display: flex; align-items: flex-start; justify-content: center;
-  font-family: 'Courier New', Courier, monospace; overflow: hidden;
-}
-
-#calc {
-  width: 100%; max-width: 400px;
-  height: 100vh; height: 100dvh;
-  background: linear-gradient(170deg, var(--bg) 0%, var(--bg2) 100%);
-  border-radius: 0;
-  display: flex; flex-direction: column;
-  padding-top: max(8px, env(safe-area-inset-top));
-  padding-left: 8px; padding-right: 8px;
-  padding-bottom: max(20px, env(safe-area-inset-bottom));
-  box-shadow: 0 16px 48px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.07);
-  position: relative; overflow: hidden;
-}
-
-.brand { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px 4px 6px; }
-.brand-hp { font-size: 20px; font-weight: 900; color: var(--amber); letter-spacing: 2px; font-style: italic; }
-.brand-model { font-size: 10px; color: #666; letter-spacing: 3px; }
-.brand-led { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px var(--amber); }
-
-#screen {
-  background: var(--scr); border: 2px solid #0a120a; border-radius: 5px;
-  padding: 4px 7px; margin: 0 2px 6px 2px;
-  box-shadow: inset 0 2px 10px rgba(0,0,0,0.7), 0 0 0 3px #0e0e14, 0 0 0 5px #2e2e3e;
-  min-height: 170px; display: flex; flex-direction: column;
-  position: relative; overflow: hidden; flex-shrink: 0;
-}
-#screen::after {
-  content: ''; position: absolute; inset: 0;
-  background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.06) 3px, rgba(0,0,0,0.06) 4px);
-  pointer-events: none; z-index: 1;
-}
-
-.status-bar { display: flex; justify-content: space-between; margin-bottom: 2px; }
-.stat { font-size: 10px; color: var(--scrdim); letter-spacing: 1px; }
-.stat.on { color: var(--scrtxt); }
-.stat.shift-on { color: var(--amber); font-weight: bold; }
-
-.stack-area { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 1px; }
-.srow { display: flex; align-items: baseline; gap: 5px; min-height: 24px; }
-.slabel { font-size: 11px; color: var(--scrdim); min-width: 22px; text-align: right; }
-.sval { font-size: 18px; color: var(--scrtxt); flex: 1; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: 0.5px; }
-.srow.l1 .sval { font-size: 22px; font-weight: bold; }
-
-.input-line { border-top: 1px solid #1e3e1e; margin-top: 3px; padding-top: 3px; display: flex; align-items: center; min-height: 24px; }
-#inp { flex: 1; font-size: 22px; color: var(--scrtxt); text-align: right; font-family: 'Courier New', monospace; letter-spacing: 0.5px; }
-.csr { width: 9px; height: 15px; background: var(--scrtxt); animation: blink 1s step-end infinite; flex-shrink: 0; margin-left: 2px; }
-@keyframes blink { 50% { opacity: 0; } }
-
-#msg {
-  position: absolute; top: 5px; left: 5px; right: 5px;
-  background: rgba(160,40,20,0.92); color: #fff;
-  font-size: 10px; padding: 3px 8px; border-radius: 4px;
-  text-align: center; opacity: 0; transition: opacity 0.25s; z-index: 20;
-  font-family: 'Courier New', monospace; letter-spacing: 1px;
-}
-#msg.show { opacity: 1; }
-#msg.info { background: rgba(20,90,40,0.92); }
-
-/* Soft menu row */
-.softrow { display: grid; grid-template-columns: repeat(6,1fr); gap: 3px; margin: 0 2px 4px 2px; flex-shrink: 0; }
-.sk {
-  background: linear-gradient(180deg, #242434 0%, #191926 100%);
-  border: 1px solid #32324a; border-radius: 4px;
-  height: 34px; display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  cursor: pointer; user-select: none;
-}
-.sk:active { filter: brightness(1.4); transform: scaleY(0.92); }
-.skL { font-size: 12px; color: var(--scrtxt); line-height: 1; }
-.skS { font-size: 8px; color: #3a8a50; line-height: 1; margin-top: 1px; }
-.sk.elec { background: linear-gradient(180deg, #132818 0%, #0d1c10 100%); border-color: #244e28; }
-.sk.radeg { background: linear-gradient(180deg, #1a1a38 0%, #101028 100%); border-color: #3a3a7a; }
-.sk.radeg .skL { color: #8080e0; }
-.sk.radeg.deg { background: linear-gradient(180deg, #2a1a00 0%, #1c1000 100%); border-color: #6a4400; }
-.sk.radeg.deg .skL { color: var(--amber); }
-
-.divr { height: 1px; background: linear-gradient(90deg, transparent, #38384e, #48486a, #38384e, transparent); margin: 2px 8px 3px; flex-shrink: 0; }
-
-/* Key grid — flex:1 so it fills remaining space */
-.kgrid-fn {
-  display: grid; grid-template-columns: repeat(4,1fr);
-  gap: 3px; padding: 0 2px; flex-shrink: 0;
-}
-.kgrid-num {
-  display: grid; grid-template-columns: repeat(4,1fr);
-  gap: 3px; padding: 0 2px; flex: 1; min-height: 0;
-}
-.kgrid-bot {
-  display: grid; grid-template-columns: repeat(6,1fr);
-  gap: 3px; padding: 0 2px; flex-shrink: 0;
-}
-.kgrid-bot .k { min-height: 48px; }
-
-.k {
-  background: linear-gradient(180deg, var(--ktop) 0%, var(--kbg) 55%);
-  border: 1px solid rgba(0,0,0,0.5); border-radius: 5px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  cursor: pointer; user-select: none;
-  box-shadow: 0 3px 0 rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.06);
-  position: relative; overflow: hidden;
-  padding: 1px; min-height: 0;
-}
-.k::before { content: ''; position: absolute; top:0;left:0;right:0;height:40%; background: rgba(255,255,255,0.04); border-radius:4px 4px 0 0; }
-.k:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.55); }
-.k.flash { background: linear-gradient(180deg, #a0a060 0%, #707040 55%) !important; }
-.sk.flash { background: rgba(160,200,80,0.35) !important; }
-
-/* Shift active glow */
-.k.shift-active { box-shadow: 0 3px 0 rgba(0,0,0,0.55), 0 0 0 1px var(--amber), inset 0 1px 0 rgba(255,255,255,0.06); }
-
-.kt { font-size: 11px; color: var(--amber); min-height: 12px; line-height: 1; }
-.km { font-size: 17px; color: var(--txt); font-weight: bold; line-height: 1.2; }
-.kb { font-size: 11px; color: var(--blue); min-height: 12px; line-height: 1; }
-
-.k.enter { background: linear-gradient(180deg, var(--kentop) 0%, var(--kenter) 55%); grid-column: span 2; }
-.k.op { background: linear-gradient(180deg, var(--koptop) 0%, var(--kop) 55%); }
-.k.red { background: linear-gradient(180deg, var(--kredtop) 0%, var(--kred) 55%); }
-.k.wide { grid-column: span 2; } /* 0 key spans 2 of 5 cols */
-.k.shiftkey { background: linear-gradient(180deg, var(--kshifttop) 0%, var(--kshift) 55%); border-color: rgba(232,152,10,0.3); }
-.k.shiftkey .km { color: var(--amber); }
-.k.shiftkey.shifted { background: linear-gradient(180deg, #7a5800 0%, #5a4000 55%); box-shadow: 0 3px 0 rgba(0,0,0,0.55), 0 0 6px var(--amber); }
-
-/* Equation modal */
-#eqmod {
-  display: none; position: absolute; inset: 0;
-  background: rgba(0,0,0,0.88); z-index: 100;
-  align-items: center; justify-content: center; border-radius: 16px;
-}
-#eqmod.show { display: flex; }
-.eqbox { background: #16162a; border: 1px solid #2a4a2a; border-radius: 10px; padding: 16px; width: 88%; max-width: 300px; }
-.eqtitle { font-size: 10px; color: var(--amber); letter-spacing: 2px; margin-bottom: 8px; text-align: center; }
-.eqform { font-size: 13px; color: var(--scrtxt); text-align: center; margin-bottom: 10px; }
-.eqinfo { font-size: 10px; color: #777; text-align: center; line-height: 1.7; margin-bottom: 10px; }
-.eqinfo b { color: var(--scrtxt); }
-.eqresult { font-size: 20px; color: var(--amber); text-align: center; font-weight: bold; min-height: 28px; margin-bottom: 12px; }
-.eqbtn { display: block; width: 100%; background: var(--kenter); border: 1px solid #204a6a; border-radius: 5px; color: #cce0f0; font-family: 'Courier New', monospace; font-size: 11px; padding: 9px; cursor: pointer; letter-spacing: 1px; }
-.eqbtn:active { filter: brightness(1.3); }
-
-/* Variable panel */
-#varpanel {
-  display: none; position: absolute; inset: 0;
-  background: rgba(0,0,0,0.88); z-index: 100;
-  align-items: flex-end; justify-content: center; border-radius: 16px;
-}
-#varpanel.show { display: flex; }
-.varbox { background: #16162a; border: 1px solid #2a2a50; border-top-left-radius: 12px; border-top-right-radius: 12px; padding: 14px; width: 100%; max-height: 65%; overflow-y: auto; }
-.vartitle { font-size: 10px; color: var(--amber); letter-spacing: 2px; margin-bottom: 10px; text-align: center; }
-.varinrow { display: flex; gap: 5px; margin-bottom: 8px; }
-.varinput { background: #0e0e1e; border: 1px solid #32325a; border-radius: 4px; color: var(--amber); font-family: 'Courier New', monospace; font-size: 13px; padding: 6px 8px; width: 75px; text-transform: uppercase; letter-spacing: 2px; }
-.varinput:focus { outline: none; border-color: #5050a0; }
-.varbtn { flex: 1; background: #122212; border: 1px solid #224422; color: #80d880; font-family: 'Courier New', monospace; font-size: 10px; padding: 6px 3px; border-radius: 4px; cursor: pointer; }
-.varbtn.rcl { background: var(--kenter); border-color: #1a3a5a; color: #a0d0f0; }
-.varlist { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; min-height: 20px; }
-.varitem { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: #0e0e1e; border-radius: 4px; border: 1px solid #22223a; cursor: pointer; }
-.varitem:active { background: #1a2a3a; }
-.vname { font-size: 11px; color: var(--amber); min-width: 45px; font-family: 'Courier New', monospace; }
-.vval { font-size: 11px; color: var(--scrtxt); flex: 1; font-family: 'Courier New', monospace; overflow: hidden; text-overflow: ellipsis; }
-.vdel { font-size: 11px; color: #444; cursor: pointer; padding: 0 2px; }
-.varcls { display: block; width: 100%; background: #1e1e1e; border: 1px solid #333; color: #666; font-family: 'Courier New', monospace; font-size: 11px; padding: 8px; border-radius: 5px; cursor: pointer; }
-</style>
-</head>
-<body>
-<div id="calc">
-  <div class="brand">
-    <span class="brand-hp">HP</span>
-    <span class="brand-model">48 G+</span>
-    <span class="brand-led"></span>
-  </div>
-
-  <div id="screen">
-    <div id="msg"></div>
-    <div class="status-bar">
-      <span class="stat on">RAD</span>
-      <span class="stat on">RPN</span>
-      <span class="stat" id="stat-shf">SHF</span>
-      <span class="stat on">ALG</span>
-    </div>
-    <div class="stack-area">
-      <div class="srow"><span class="slabel">4:</span><span class="sval" id="s4"></span></div>
-      <div class="srow"><span class="slabel">3:</span><span class="sval" id="s3"></span></div>
-      <div class="srow"><span class="slabel">2:</span><span class="sval" id="s2"></span></div>
-      <div class="srow l1"><span class="slabel">1:</span><span class="sval" id="s1"></span></div>
-    </div>
-    <div class="input-line">
-      <div id="inp"></div>
-      <div class="csr" id="csr"></div>
-    </div>
-  </div>
-
-  <!-- Soft keys -->
-  <div class="softrow">
-    <div class="sk elec" onclick="vibro(this);calcXc()"><div class="skL">Xc</div><div class="skS">1/2&#960;fC</div></div>
-    <div class="sk elec" onclick="vibro(this);calcXL()"><div class="skL">XL</div><div class="skS">2&#960;fL</div></div>
-    <div class="sk elec" onclick="vibro(this);calcFC()"><div class="skL">fc</div><div class="skS">1/2&#960;RC</div></div>
-    <div class="sk elec" onclick="vibro(this);calcPar()"><div class="skL">R&#8214;</div><div class="skS">PAR</div></div>
-    <div class="sk elec" onclick="vibro(this);calcLC()"><div class="skL">LC</div><div class="skS">1/2&#960;&#8730;LC</div></div>
-    <div class="sk radeg" id="sk-radeg" onclick="vibro(this);toggleDeg()"><div class="skL" id="sk-radeg-lbl">RAD</div></div>
-  </div>
-
-
-  <!-- Function rows (4-col x3) -->
-  <div class="kgrid-fn">
-    <!-- Row 1 -->
-    <div class="k" id="k-sqrt" onclick="pk('sqrt')"><div class="kt">x&#178;</div><div class="km">&#8730;x</div></div>
-    <div class="k" id="k-log"  onclick="pk('log')"><div class="kt">10^x</div><div class="km">LOG</div></div>
-    <div class="k" id="k-ln"   onclick="pk('ln')"><div class="kt">e^x</div><div class="km">LN</div></div>
-    <div class="k" id="k-yroot" onclick="pk('yroot')"><div class="kt">y^x</div><div class="km"><sup style="font-size:9px">x</sup>&#8730;y</div></div>
-    <!-- Row 2 -->
-    <div class="k" id="k-sin"  onclick="pk('sin')"><div class="kt">ASIN</div><div class="km">SIN</div></div>
-    <div class="k" id="k-cos"  onclick="pk('cos')"><div class="kt">ACOS</div><div class="km">COS</div></div>
-    <div class="k" id="k-tan"  onclick="pk('tan')"><div class="kt">ATAN</div><div class="km">TAN</div></div>
-    <div class="k" id="k-pi"   onclick="pk('pi')"><div class="km">&#960;</div></div>
-    <!-- Row 3 -->
-    <div class="k" id="k-inv"  onclick="pk('inv')"><div class="kt">1/x</div><div class="km">x&#8315;&#185;</div></div>
-    <div class="k" id="k-swap" onclick="pk('swap')"><div class="kt">OVER</div><div class="km">SWAP</div></div>
-    <div class="k" id="k-chs"  onclick="pk('chs')"><div class="kt">ABS</div><div class="km">+/-</div></div>
-    <div class="k" id="k-eex"  onclick="pk('eex')"><div class="kt">ENG</div><div class="km">EEX</div></div>
-  </div>
-
-  <div class="divr" style="margin:3px 8px"></div>
-
-  <!-- Number pad (4-col) -->
-  <div class="kgrid-num">
-    <div class="k" onclick="pd('7')"><div class="km">7</div></div>
-    <div class="k" onclick="pd('8')"><div class="km">8</div></div>
-    <div class="k" onclick="pd('9')"><div class="km">9</div></div>
-    <div class="k op" onclick="pk('div')"><div class="km" style="font-size:28px">&#247;</div></div>
-    <div class="k" onclick="pd('4')"><div class="km">4</div></div>
-    <div class="k" onclick="pd('5')"><div class="km">5</div></div>
-    <div class="k" onclick="pd('6')"><div class="km">6</div></div>
-    <div class="k op" onclick="pk('mul')"><div class="km" style="font-size:28px">&#215;</div></div>
-    <div class="k" onclick="pd('1')"><div class="km">1</div></div>
-    <div class="k" onclick="pd('2')"><div class="km">2</div></div>
-    <div class="k" onclick="pd('3')"><div class="km">3</div></div>
-    <div class="k op" onclick="pk('sub')"><div class="km" style="font-size:30px">&#8722;</div></div>
-    <div class="k wide" onclick="pd('0')"><div class="km">0</div></div>
-    <div class="k" onclick="pd('.')"><div class="km">.</div></div>
-    <div class="k op" onclick="pk('add')"><div class="km" style="font-size:30px">+</div></div>
-  </div>
-
-  <!-- Bottom row (6-col): DUP | SHIFT | ENTER(×3) | ⌫(CLR shift) -->
-  <div class="kgrid-bot" style="margin-top:3px">
-    <div class="k" id="k-dup" onclick="pk('dup')"><div class="kt">DUPN</div><div class="km">DUP</div></div>
-    <div class="k shiftkey" id="shiftbtn" onclick="toggleShift()"><div class="kt"></div><div class="km">SHIFT</div></div>
-    <div class="k enter" onclick="pk('enter')" style="grid-column:span 3">
-      <div class="km" style="font-size:15px;letter-spacing:2px">ENTER</div>
-    </div>
-    <div class="k red" id="k-bksp" onclick="pk('bksp')"><div class="kt">CLR</div><div class="km">&#9003;</div></div>
-  </div>
-
-  <!-- DUPN prompt modal -->
-  <div id="dupnmod" style="display:none;position:absolute;inset:0;background:rgba(0,0,0,0.88);z-index:100;align-items:center;justify-content:center;border-radius:16px;">
-    <div style="background:#16162a;border:1px solid #3a3a58;border-radius:10px;padding:18px;width:80%;max-width:260px;">
-      <div style="font-size:10px;color:#e8980a;letter-spacing:2px;text-align:center;margin-bottom:12px;font-family:'Courier New',monospace;">DUPN — DUPLICATE N</div>
-      <div style="font-size:10px;color:#777;text-align:center;margin-bottom:10px;font-family:'Courier New',monospace;">How many stack levels to duplicate?</div>
-      <input id="dupn-input" type="number" min="1" max="10" value="2"
-        style="display:block;width:100%;background:#0e0e1e;border:1px solid #5050a0;border-radius:4px;color:#9cd84a;font-family:'Courier New',monospace;font-size:20px;padding:8px;text-align:center;margin-bottom:12px;">
-      <div style="display:flex;gap:6px;">
-        <button onclick="closeDupn(false)" style="flex:1;background:#2a2a2a;border:1px solid #444;color:#888;font-family:'Courier New',monospace;font-size:11px;padding:8px;border-radius:5px;cursor:pointer;">CANCEL</button>
-        <button onclick="closeDupn(true)" style="flex:1;background:#12304a;border:1px solid #204a6a;color:#cce0f0;font-family:'Courier New',monospace;font-size:11px;padding:8px;border-radius:5px;cursor:pointer;">OK</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Equation modal -->
-  <div id="eqmod">
-    <div class="eqbox">
-      <div class="eqtitle" id="eqtitle"></div>
-      <div class="eqform" id="eqform"></div>
-      <div class="eqinfo" id="eqinfo"></div>
-      <div class="eqresult" id="eqresult"></div>
-      <button class="eqbtn" id="eqbtn" onclick="closeEq()"></button>
-    </div>
-  </div>
-
-  <!-- Variable panel -->
-  <div id="varpanel">
-    <div class="varbox">
-      <div class="vartitle" id="vartitle"></div>
-      <div class="varinrow">
-        <input class="varinput" id="varname" maxlength="6" placeholder="NAME">
-        <button class="varbtn" id="stobtn" onclick="doSto()">STO &rarr;</button>
-        <button class="varbtn rcl" id="rclbtn" onclick="doRcl()">&larr; RCL</button>
-      </div>
-      <div class="varlist" id="varlist"></div>
-      <button class="varcls" onclick="closeVar()">&#9660; CLOSE</button>
-    </div>
-  </div>
-</div>
-
+:root{--u:min(calc(100vw/1080),calc(100dvh/2235));--lil:#c9a8da;--teal:#5fe0c2}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;background:#3f4954;overflow:hidden}
+body{display:flex;justify-content:center;align-items:flex-start}
+#app{width:calc(var(--u)*1080);height:calc(var(--u)*2235);background:linear-gradient(#56616f,#4a5563);position:relative;padding-top:calc(var(--u)*14)}
+#lcdbox{margin:0 calc(var(--u)*16);height:calc(var(--u)*568);background:#c0c4a8;border:calc(var(--u)*3) solid #2b2f34;box-shadow:inset 0 0 calc(var(--u)*12) rgba(0,0,0,.35)}
+#lcd{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+#kb{position:relative;margin-top:calc(var(--u)*5)}
+.row{display:grid;padding:0 calc(var(--u)*26);column-gap:calc(var(--u)*52);margin-bottom:calc(var(--u)*11)}
+.r1{grid-template-columns:repeat(6,calc(var(--u)*128));margin-bottom:0}
+.r2,.r3,.r4,.r5{grid-template-columns:repeat(6,calc(var(--u)*128))}
+.r6,.r7,.r8,.r9{grid-template-columns:repeat(5,calc(var(--u)*164))}
+.r6,.r7,.r8,.r9{background:linear-gradient(90deg,transparent calc(var(--u)*190),#5d6b7b calc(var(--u)*190),#5d6b7b calc(var(--u)*838),transparent calc(var(--u)*838))}
+.r8,.r9{}
+.cell{position:relative;min-width:0}
+.cell.span2{grid-column:span 2}
+.lb{height:calc(var(--u)*38);display:flex;justify-content:space-between;align-items:flex-end;font:700 calc(var(--u)*31)/1 "Roboto Condensed","sans-serif-condensed","Arial Narrow",Arial,sans-serif;font-stretch:condensed;white-space:nowrap;letter-spacing:calc(var(--u)*-1);padding-bottom:calc(var(--u)*2);overflow:visible}
+.lb.one{justify-content:center}.lb .l{color:var(--lil)}.lb .r{color:var(--teal)}
+.lb.two{margin:0 calc(var(--u)*-18)}
+.key{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:100%;height:calc(var(--u)*128);border-radius:calc(var(--u)*20);
+ background:linear-gradient(#515760,#2b2f36 55%,#1c1f24);border:calc(var(--u)*4) solid #0f1114;color:#fff;font:700 calc(var(--u)*56)/1 "Roboto Condensed","sans-serif-condensed","Arial Narrow",Arial,sans-serif;font-stretch:condensed;
+ box-shadow:0 calc(var(--u)*4) calc(var(--u)*6) rgba(0,0,0,.45);cursor:pointer;position:relative}
+.key.down{transform:translateY(calc(var(--u)*4));filter:brightness(1.5);box-shadow:none}
+.key.soft{height:calc(var(--u)*100);background:linear-gradient(#f4f4f4,#cfcfcf);border-color:#16181b}
+.key.soft::after{content:"";position:absolute;left:calc(var(--u)*14);right:calc(var(--u)*14);top:calc(var(--u)*12);bottom:calc(var(--u)*12);background:#fff;border-radius:calc(var(--u)*12);box-shadow:inset 0 0 calc(var(--u)*6) rgba(0,0,0,.15)}
+.key.num{font-size:calc(var(--u)*72)}
+.key.enter{font-size:calc(var(--u)*60)}
+.key.tri{font-size:calc(var(--u)*58)}
+.key sup{font-size:.6em;vertical-align:top;position:relative;top:-.15em}
+.key.shL{background:linear-gradient(#d7b4e0,#b68dc4);border-color:#4a2f55}
+.key.shR{background:linear-gradient(#8ff0d6,#4fc9ac);border-color:#17493d}
+.key.shL svg,.key.shR svg{width:55%}
+.key.down.shL,.key.down.shR{filter:brightness(1.15)}
+.al{position:absolute;right:calc(var(--u)*-30);bottom:calc(var(--u)*-8);font:700 calc(var(--u)*38)/1 Arial,sans-serif;color:#fff;font-style:normal;pointer-events:none}
+.r1 .al{bottom:calc(var(--u)*-18);right:calc(var(--u)*-24);z-index:2}
+.cell.span2 .key{width:100%}
+</style></head>
+<body><div id="app"><div id="lcdbox"><canvas id="lcd"></canvas></div><div id="kb"></div></div>
 <script>
-var stk = [];
-var buf = '';
-var eex = false;
-var shifted = false;
-var pendVal = null;
-var varMode = 'sto';
-var vars = {};
-var degMode = false;
-var engMode = false;
+const HP48 = (function(){
+// ===== HP48 engine core: types, formatting, parsing =====
+class RPLError extends Error { constructor(m){ super(m); this.rpl = true; } }
+const fail = m => { throw new RPLError(m); };
+const E = { tfa:'Too Few Arguments', bat:'Bad Argument Type', bav:'Bad Argument Value', und:'Undefined Name',
+  inf:'Infinite Result', syn:'Invalid Syntax', dim:'Invalid Dimension', ovf:'Positive Overflow', nov:'Negative Overflow',
+  ur:'Undefined Result', def:'Invalid Definition', nex:'Nonexistent Directory', ukw:'Undefined Local Name' };
+const ERRN = {}; Object.values(E).forEach((m,i)=>{ ERRN[m] = 0x201 + i; });
 
-// Keys that have a shift function: key-id -> [normal-fn, shift-fn, shift-label]
-var shiftMap = {
-  'k-sqrt':  ['sqrt',  'sq',      'x\u00b2'],
-  'k-log':   ['log',   'pow10',   '10^x'],
-  'k-ln':    ['ln',    'exp',     'e^x'],
-  'k-yroot': ['yroot', 'pow',     'y^x'],
-  'k-sin':   ['sin',   'asin',    'ASIN'],
-  'k-cos':   ['cos',   'acos',    'ACOS'],
-  'k-tan':   ['tan',   'atan',    'ATAN'],
-  'k-inv':   ['inv',   'inv',     '1/x'],
-  'k-swap':  ['swap',  'over',    'OVER'],
-  'k-chs':   ['chs',   'abs',     'ABS'],
-  'k-eex':   ['eex',   'togeng',  'ENG'],
-  'k-bksp':  ['bksp',  'clrstk',  'CLR'],
-  'k-dup':   ['dup',   'dupn',    'DUPN'],
-};
+const R=v=>({t:'real',v}), C=(re,im)=>({t:'cplx',re,im}), S=v=>({t:'str',v}), L=v=>({t:'list',v});
+const N=(v,q=true)=>({t:'name',v,q}), P=v=>({t:'prog',v}), A=e=>({t:'alg',e});
+const V=v=>({t:'vec',v}), M=v=>({t:'mat',v}), B=v=>({t:'bin',v}), TG=(tag,o)=>({t:'tag',tag,o}), U=(v,u)=>({t:'unit',v,u});
+const nz = x => isFinite(x) ? Number(x.toPrecision(12)) : x;
+const PI12 = 3.14159265359, E12 = 2.71828182846;
+const STDF = { mode:'STD', n:12, angle:'RAD', coord:'RECT', base:'DEC' };
 
-function fmt(n) {
-  if (!isFinite(n)) return n > 0 ? '+Inf' : '-Inf';
-  if (isNaN(n)) return 'NaN';
-  var a = Math.abs(n);
-  if (a === 0) return '0';
-  if (engMode && a !== 0) {
-    // Engineering notation: exponent is multiple of 3
-    var exp = Math.floor(Math.log10(a));
-    var engExp = Math.floor(exp / 3) * 3;
-    var mantissa = n / Math.pow(10, engExp);
-    var m = parseFloat(mantissa.toPrecision(7));
-    if (engExp === 0) return String(m);
-    return m + 'E' + engExp;
+// ----- number formatting -----
+function sigDigits(ax, sig){
+  const [m,e] = ax.toExponential(11).split('e'); let ex = +e; const d = m.replace('.','');
+  if (sig >= 12) return [d.padEnd(sig,'0'), ex];
+  let D = BigInt(d); const p = 10n ** BigInt(12 - sig); D = (D + p/2n) / p;
+  let s = D.toString(); if (s.length > sig) { s = s.slice(0,sig); ex++; }
+  return [s.padStart(sig,'0'), ex];
+}
+function fixStr(ax, n){
+  const [m,e] = ax.toExponential(11).split('e'); const ex = +e; const D = BigInt(m.replace('.',''));
+  const k = ex - 11 + n; let q;
+  if (k >= 0) q = D * 10n ** BigInt(k); else { const p = 10n ** BigInt(-k); q = (D + p/2n) / p; }
+  let s = q.toString();
+  if (n > 0) { s = s.padStart(n+1,'0'); s = s.slice(0,-n) + '.' + s.slice(-n); } else s += '.';
+  return s;
+}
+function sciStr(ax, n){
+  if (ax === 0) return (n ? '0.' + '0'.repeat(n) : '0') + 'E0';
+  const [d,ex] = sigDigits(ax, n+1);
+  return d[0] + (n ? '.' + d.slice(1) : '') + 'E' + ex;
+}
+function fmtCore(ax, f){
+  const n = f.n;
+  if (f.mode === 'STD') {
+    if (ax === 0) return '0';
+    const [m,e] = ax.toExponential(11).split('e'); const ex = +e;
+    let digs = m.replace('.','').replace(/0+$/,''); if (!digs) digs = '0';
+    if (ex >= 12 || (ex < 0 && (-ex-1+digs.length) > 12)) return (digs.length>1 ? digs[0]+'.'+digs.slice(1) : digs) + 'E' + ex;
+    if (ex >= 0) { const ip = digs.length > ex+1 ? digs.slice(0,ex+1) : digs + '0'.repeat(ex+1-digs.length); const fp = digs.slice(ex+1); return fp ? ip+'.'+fp : ip; }
+    return '.' + '0'.repeat(-ex-1) + digs;
   }
-  if (a >= 1e-4 && a < 1e12) return String(parseFloat(n.toPrecision(10)));
-  return n.toExponential(6).replace(/e\+?(-?)0*(\d+)/, 'E$1$2');
+  if (f.mode === 'FIX') {
+    if (ax >= 1e12 || (ax !== 0 && ax < 0.5 * Math.pow(10,-n))) return sciStr(ax, n);
+    return fixStr(ax, n);
+  }
+  if (f.mode === 'SCI') return sciStr(ax, n);
+  // ENG
+  if (ax === 0) return (n ? '0.' + '0'.repeat(n) : '0') + 'E0';
+  let ex = +ax.toExponential(11).split('e')[1]; let e3 = Math.floor(ex/3)*3, sh = ex - e3;
+  let [d,ex2] = sigDigits(ax, Math.max(n+1, sh+1)); if (ex2 !== ex) { ex = ex2; e3 = Math.floor(ex/3)*3; sh = ex - e3; d = d.padEnd(sh+1,'0'); }
+  const ip = d.slice(0,sh+1), fp = d.slice(sh+1, Math.max(n+1, sh+1));
+  return ip + (fp ? '.' + fp : '') + 'E' + e3;
+}
+function fmtReal(x, f){
+  f = f || STDF;
+  if (x === Infinity) return '9.99999999999E499'; if (x === -Infinity) return '-9.99999999999E499';
+  if (x !== x) return 'NaN';
+  const s = fmtCore(Math.abs(x), f);
+  return (x < 0 && !/^[0.]*(E0)?$/.test(s) ? '-' : '') + s;
+}
+function fmtCplx(o, f){
+  f = f || STDF;
+  if (f.coord === 'POLAR') {
+    const r = Math.hypot(o.re,o.im); let th = Math.atan2(o.im,o.re);
+    th = f.angle === 'DEG' ? th*180/Math.PI : f.angle === 'GRAD' ? th*200/Math.PI : th;
+    return '(' + fmtReal(nz(r),f) + ',∠' + fmtReal(nz(th),f) + ')';
+  }
+  return '(' + fmtReal(o.re,f) + ',' + fmtReal(o.im,f) + ')';
+}
+function fmtUnit(u){
+  const pos = u.filter(x=>x[1]>0), neg = u.filter(x=>x[1]<0);
+  const t = x => x[0] + (Math.abs(x[1]) !== 1 ? '^' + Math.abs(x[1]) : '');
+  let s = pos.length ? pos.map(t).join('*') : '1';
+  if (neg.length) s += '/' + (neg.length > 1 ? '(' + neg.map(t).join('*') + ')' : t(neg[0]));
+  return s;
+}
+function fmtBin(b, f){
+  const base = (f||STDF).base; const r = base==='HEX'?16:base==='OCT'?8:base==='BIN'?2:10;
+  return '#' + b.v.toString(r).toUpperCase() + (base==='HEX'?'h':base==='OCT'?'o':base==='BIN'?'b':'d');
+}
+const PREC = {'OR':1,'XOR':1,'AND':2,'=':4,'==':4,'≠':4,'<':4,'>':4,'≤':4,'≥':4,'+':5,'-':5,'*':6,'/':6,'^':8};
+function nodePrec(n){
+  if (n.f === undefined) return (n.t==='real' && n.v<0) ? 7 : 10;
+  if (n.f==='NEG') return 7; if (n.f==='!') return 9; if (n.f==='NOT') return 3;
+  if (PREC[n.f] && n.a.length===2) return PREC[n.f];
+  return 10;
+}
+function fmtAlg(n, f, min){
+  min = min || 0; let s;
+  if (n.f === undefined) s = n.t === 'name' ? n.v : fmtObj(n, f);
+  else {
+    const a = n.a, o = n.f;
+    if (PREC[o] && a.length === 2) {
+      const p = PREC[o], rt = o === '^';
+      s = fmtAlg(a[0], f, rt ? p+1 : p) + (/^[A-Z]/.test(o) ? ' '+o+' ' : o) + fmtAlg(a[1], f, rt ? p : p+1);
+    } else if (o === 'NEG') s = '-' + fmtAlg(a[0], f, 7);
+    else if (o === '!') s = fmtAlg(a[0], f, 10) + '!';
+    else if (o === 'NOT') s = 'NOT ' + fmtAlg(a[0], f, 4);
+    else if (o === '√') s = '√' + fmtAlg(a[0], f, 10);
+    else s = o + '(' + a.map(x => fmtAlg(x, f, 0)).join(',') + ')';
+  }
+  return nodePrec(n) < min ? '(' + s + ')' : s;
+}
+function fmtObj(o, f){
+  f = f || STDF;
+  switch (o.t) {
+    case 'real': return fmtReal(o.v, f);
+    case 'cplx': return fmtCplx(o, f);
+    case 'str': return '"' + o.v.replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/\n/g,'\\n') + '"';
+    case 'name': return o.q ? "'" + o.v + "'" : o.v;
+    case 'list': return '{ ' + o.v.map(x=>fmtObj(x,f)).join(' ') + (o.v.length ? ' ' : '') + '}';
+    case 'prog': return '« ' + o.v.map(x=>fmtObj(x,f)).join(' ') + (o.v.length ? ' ' : '') + '»';
+    case 'alg': return "'" + fmtAlg(o.e, f) + "'";
+    case 'vec': return '[ ' + o.v.map(x=>fmtReal(x,f)).join(' ') + ' ]';
+    case 'mat': return '[[ ' + o.v.map(r=>r.map(x=>fmtReal(x,f)).join(' ')).join(' ] [ ') + ' ]]';
+    case 'bin': return fmtBin(o, f);
+    case 'tag': return ':' + o.tag + ':' + fmtObj(o.o, f);
+    case 'unit': return fmtReal(o.v, f) + '_' + fmtUnit(o.u);
+    case 'dir': return 'Directory';
+  }
+  return '?';
 }
 
-function vibro(el) {
-  try { if (navigator.vibrate) navigator.vibrate(18); } catch(e) {}
-  try {
-    if (el && el.classList) {
-      el.classList.add('flash');
-      setTimeout(function(){ if (el && el.classList) el.classList.remove('flash'); }, 100);
+// ----- parsing -----
+const KW = new Set(['IF','THEN','ELSE','END','CASE','START','FOR','NEXT','STEP','DO','UNTIL','WHILE','REPEAT','IFERR','→']);
+const NUMRE = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
+const IDRE = /^[A-Za-z_À-ɏͰ-Ͽ][A-Za-z0-9_À-ɏͰ-Ͽ]*$/;
+function parseRPL(text, ctx){
+  ctx = ctx || {}; let i = 0; const n = text.length;
+  const isWs = c => c===' '||c==='\n'||c==='\t'||c==='\r'||c==='↲';
+  const DELIM = '«»{}[]()"\'';
+  function skip(){ while (i < n && isWs(text[i])) i++; }
+  function seq(close){
+    const out = [];
+    for (;;) {
+      skip(); if (i >= n) return out;
+      if (close && text[i] === close) { i++; return out; }
+      if ('»}])'.includes(text[i])) { i++; continue; }  // stray closer
+      out.push(one());
     }
-  } catch(e) {}
-}
-
-function render() {
-  var ids = ['s1','s2','s3','s4'];
-  for (var i = 0; i < 4; i++) {
-    var v = stk[stk.length - 1 - i];
-    document.getElementById(ids[i]).textContent = (v !== undefined) ? fmt(v) : '';
   }
-  document.getElementById('inp').textContent = buf;
-  document.getElementById('csr').style.display = buf !== '' ? 'none' : 'block';
-}
-
-function toast(msg, type) {
-  var el = document.getElementById('msg');
-  el.textContent = msg;
-  el.className = (type === 'info') ? 'show info' : 'show';
-  clearTimeout(el._t);
-  el._t = setTimeout(function(){ el.className = ''; }, 1800);
-}
-
-function pushBuf() {
-  if (buf === '' || buf === '-') return false;
-  var v = parseFloat(buf);
-  if (isNaN(v)) { toast('BAD NUMBER'); buf = ''; return false; }
-  stk.push(v); buf = ''; eex = false; return true;
-}
-
-function need(n) {
-  if (stk.length < n) { toast('TOO FEW ARGS'); return false; }
-  return true;
-}
-
-// ── SHIFT toggle ───────────────────────────────────────
-function toggleShift() {
-  shifted = !shifted;
-  var btn = document.getElementById('shiftbtn');
-  btn.className = shifted ? 'k shiftkey shifted' : 'k shiftkey';
-  var statEl = document.getElementById('stat-shf');
-  statEl.className = shifted ? 'stat shift-on' : 'stat';
-
-  // Highlight keys that have shift functions
-  for (var id in shiftMap) {
-    var el = document.getElementById(id);
-    if (!el) continue;
-    if (shifted) {
-      el.classList.add('shift-active');
-      // Swap the displayed main label to the shift label
-      el.querySelector('.km').setAttribute('data-orig', el.querySelector('.km').innerHTML);
-      el.querySelector('.km').textContent = shiftMap[id][2];
-      el.querySelector('.km').style.color = 'var(--amber)';
-    } else {
-      el.classList.remove('shift-active');
-      var orig = el.querySelector('.km').getAttribute('data-orig');
-      if (orig) el.querySelector('.km').innerHTML = orig;
-      el.querySelector('.km').style.color = '';
+  function numTok(s){ if (!NUMRE.test(s)) fail(E.syn); return parseFloat(s); }
+  function one(){
+    const c = text[i];
+    if (c === '«') { i++; return P(seq('»')); }
+    if (c === '{') { i++; return L(seq('}')); }
+    if (c === '[') {
+      i++; const items = seq(']');
+      if (items.length && items.every(x => x.t === 'vec')) { const w = items[0].v.length; if (items.some(x=>x.v.length!==w)) fail(E.dim); return M(items.map(x=>x.v)); }
+      return V(items.map(x => { if (x.t !== 'real') fail(E.syn); return x.v; }));
     }
-  }
-}
-
-// ── Digit input ────────────────────────────────────────
-function pd(d) {
-  vibro(null);
-  if (shifted) { toggleShift(); } // digits cancel shift
-  if (d === '.' && buf.replace(/E.*/,'').indexOf('.') !== -1) return;
-  if (d === '.' && eex) return;
-  if (eex) {
-    var ei = buf.lastIndexOf('E');
-    if (ei !== -1 && buf.slice(ei+1).replace('-','').length >= 3) return;
-  }
-  if (!eex && buf === '0' && d !== '.') buf = d;
-  else buf += d;
-  render();
-}
-
-// ── Main key handler ───────────────────────────────────
-function pk(k) {
-  vibro(null);
-  // If shift is on, remap key
-  if (shifted) {
-    for (var id in shiftMap) {
-      if (shiftMap[id][0] === k) { k = shiftMap[id][1]; break; }
+    if (c === '(') {
+      let j = text.indexOf(')', i); if (j < 0) j = n;
+      const parts = text.slice(i+1, j).split(','); i = Math.min(j+1, n);
+      if (parts.length !== 2) fail(E.syn);
+      const a = numTok(parts[0].trim()); let b = parts[1].trim();
+      if (b[0] === '∠') { const th = numTok(b.slice(1)); const k = ctx.angle === 'DEG' ? Math.PI/180 : ctx.angle === 'GRAD' ? Math.PI/200 : 1; return C(nz(a*Math.cos(th*k)), nz(a*Math.sin(th*k))); }
+      return C(a, numTok(b));
     }
-    toggleShift();
+    if (c === '"') {
+      let s = ''; i++;
+      while (i < n && text[i] !== '"') { if (text[i] === '\\' && i+1 < n) { i++; s += text[i]==='n' ? '\n' : text[i]; } else s += text[i]; i++; }
+      i++; return S(s);
+    }
+    if (c === "'") {
+      let j = text.indexOf("'", i+1); if (j < 0) j = n;
+      const body = text.slice(i+1, j).trim(); i = Math.min(j+1, n);
+      if (!body) fail(E.syn);
+      if (IDRE.test(body)) return N(body, true);
+      const node = parseAlg(body);
+      return node.f === undefined && node.t === 'name' ? node : A(node);
+    }
+    if (c === ':') {
+      const m = /^:([^:\s«»{}\[\]()"']*):/.exec(text.slice(i));
+      if (m) { i += m[0].length; skip(); if (i >= n) fail(E.syn); return TG(m[1], one()); }
+    }
+    let j = i, unit = false;
+    while (j < n) {
+      const ch = text[j]; if (isWs(ch)) break;
+      if (!unit && DELIM.includes(ch)) break;
+      if (ch === '_' && /^[+-]?[\d.]/.test(text.slice(i,j))) unit = true;
+      j++;
+    }
+    if (j === i) { i++; return N(c, false); }
+    let t = text.slice(i, j); i = j;
+    if (NUMRE.test(t)) return R(parseFloat(t));
+    let m;
+    if ((m = /^#([0-9A-Fa-f]+)([hHdDoObB])?$/.exec(t))) {
+      const bs = (m[2] || ({HEX:'h',OCT:'o',BIN:'b'}[ctx.base]) || 'd').toLowerCase(); const r = {h:16,d:10,o:8,b:2}[bs];
+      if (![...m[1]].every(ch => parseInt(ch,16) < r)) fail(E.syn);
+      return B(BigInt.asUintN(ctx.ws||64, BigInt((r===16?'0x':r===8?'0o':r===2?'0b':'') + m[1])));
+    }
+    if ((m = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)_(.+)$/.exec(t))) return U(parseFloat(m[1]), parseUnit(m[2]));
+    if (t === '->') t = '→';
+    return N(t, false);
   }
+  return seq(null);
+}
 
-  switch(k) {
-    case 'enter':
-      if (buf !== '') pushBuf();
-      else if (stk.length > 0) stk.push(stk[stk.length-1]);
-      break;
-    case 'bksp':
-      if (buf.length > 0) {
-        buf = buf.slice(0,-1);
-        if (/E-?$/.test(buf)) buf = buf.replace(/E-?$/,'');
-        eex = buf.indexOf('E') !== -1;
-      } else if (stk.length > 0) stk.pop();
-      break;
-    case 'drop':  if (buf !== '') { buf = ''; eex = false; } else if (stk.length > 0) stk.pop(); break;
-    case 'clrstk': stk = []; buf = ''; eex = false; toast('STACK CLEARED','info'); break;
-    case 'dup':   if (buf !== '') pushBuf(); if (need(1)) stk.push(stk[stk.length-1]); break;
-    case 'dupn':
-      if (buf !== '') pushBuf();
-      document.getElementById('dupnmod').style.display = 'flex';
-      document.getElementById('dupn-input').value = '2';
-      setTimeout(function(){ document.getElementById('dupn-input').focus(); }, 100);
-      return;
-    case 'swap':  if (buf !== '') pushBuf(); if (need(2)) { var a=stk.pop(),b=stk.pop(); stk.push(a); stk.push(b); } break;
-    case 'over':  if (buf !== '') pushBuf(); if (need(2)) stk.push(stk[stk.length-2]); break;
-    case 'roll':  if (buf !== '') pushBuf(); if (need(2)) { var x=stk.shift(); stk.push(x); } break;
-    case 'add':   bop(function(a,b){return a+b;}); break;
-    case 'sub':   bop(function(a,b){return a-b;}); break;
-    case 'mul':   bop(function(a,b){return a*b;}); break;
-    case 'div':   bop(function(a,b){ if(b===0){toast('DIV BY ZERO');return null;} return a/b; }); break;
-    case 'pow':   bop(function(a,b){ return Math.pow(a,b); }); break;
-    case 'yroot':
-      if (buf !== '') pushBuf();
-      if (!need(2)) return;
-      (function(){
-        var x=stk[stk.length-1], y=stk[stk.length-2];
-        if (x===0){toast('DIV BY ZERO');return;}
-        var r=Math.pow(y,1/x);
-        if (!isFinite(r)){toast('DOMAIN ERR');return;}
-        stk.pop(); stk.pop(); stk.push(r);
-      })();
-      break;
-    case 'sqrt':  uop(function(x){ if(x<0){toast('NEG SQRT');return null;} return Math.sqrt(x); }); break;
-    case 'sq':    uop(function(x){ return x*x; }); break;
-    case 'log':   uop(function(x){ if(x<=0){toast('DOMAIN ERR');return null;} return Math.log10(x); }); break;
-    case 'pow10': uop(function(x){ return Math.pow(10,x); }); break;
-    case 'ln':    uop(function(x){ if(x<=0){toast('DOMAIN ERR');return null;} return Math.log(x); }); break;
-    case 'exp':   uop(function(x){ return Math.exp(x); }); break;
-    case 'sin':   uop(function(x){ return Math.sin(degMode ? x*Math.PI/180 : x); }); break;
-    case 'asin':  uop(function(x){ if(x<-1||x>1){toast('DOMAIN ERR');return null;} var r=Math.asin(x); return degMode?r*180/Math.PI:r; }); break;
-    case 'cos':   uop(function(x){ return Math.cos(degMode ? x*Math.PI/180 : x); }); break;
-    case 'acos':  uop(function(x){ if(x<-1||x>1){toast('DOMAIN ERR');return null;} var r=Math.acos(x); return degMode?r*180/Math.PI:r; }); break;
-    case 'tan':   uop(function(x){ return Math.tan(degMode ? x*Math.PI/180 : x); }); break;
-    case 'atan':  uop(function(x){ var r=Math.atan(x); return degMode?r*180/Math.PI:r; }); break;
-    case 'inv':   uop(function(x){ if(x===0){toast('DIV BY ZERO');return null;} return 1/x; }); break;
-    case 'abs':   uop(Math.abs); break;
-    case 'intg':  uop(Math.floor); break;
-    case 'pi':    if (buf !== '') pushBuf(); stk.push(Math.PI); break;
-    case 'chs':
-      if (buf !== '') {
-        if (eex) {
-          // Toggle sign on the exponent, not the mantissa
-          var ei = buf.lastIndexOf('E');
-          var exp = buf.slice(ei + 1);
-          buf = buf.slice(0, ei + 1) + (exp.charAt(0) === '-' ? exp.slice(1) : '-' + exp);
-        } else {
-          buf = buf.charAt(0) === '-' ? buf.slice(1) : '-' + buf;
-        }
-      } else if (stk.length > 0) stk[stk.length-1] *= -1;
-      break;
-    case 'eex':
-      if (buf === '' || buf === '-') buf = buf + '1';
-      if (buf.indexOf('E') === -1) { buf += 'E'; eex = true; }
-      break;
-    case 'togeng':
-      engMode = !engMode;
-      var engBtn = document.getElementById('k-eex');
-      if (engBtn) {
-        engBtn.querySelector('.kt').style.color = engMode ? 'var(--amber)' : '';
-        engBtn.querySelector('.kt').style.fontWeight = engMode ? 'bold' : '';
+// ----- algebraic parser -----
+function parseAlg(src){
+  const toks = []; let i = 0;
+  while (i < src.length) {
+    const c = src[i]; if (/\s/.test(c)) { i++; continue; }
+    const rest = src.slice(i); let m;
+    if ((m = /^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(rest))) { toks.push({k:'num', v:parseFloat(m[0])}); i += m[0].length; continue; }
+    if ((m = /^[A-Za-z_À-ɏͰ-Ͽ][A-Za-z0-9_À-ɏͰ-Ͽ]*/.exec(rest))) { toks.push({k:'id', v:m[0]}); i += m[0].length; continue; }
+    if ((m = /^(==|<=|>=|!=|<>)/.exec(rest))) { toks.push({k:'op', v:{'<=':'≤','>=':'≥','!=':'≠','<>':'≠'}[m[0]] || m[0]}); i += 2; continue; }
+    if ('+-*/^()=,<>!√≤≥≠∑∫∂'.includes(c)) { toks.push({k:'op', v:c}); i++; continue; }
+    fail(E.syn);
+  }
+  let p = 0;
+  const peek = () => toks[p], isOp = v => toks[p] && toks[p].k === 'op' && toks[p].v === v, isId = v => toks[p] && toks[p].k === 'id' && toks[p].v === v;
+  const nd = (f,...a) => ({f, a});
+  function pOr(){ let l = pAnd(); while (isId('OR') || isId('XOR')) { const o = toks[p++].v; l = nd(o, l, pAnd()); } return l; }
+  function pAnd(){ let l = pNot(); while (isId('AND')) { p++; l = nd('AND', l, pNot()); } return l; }
+  function pNot(){ if (isId('NOT')) { p++; return nd('NOT', pNot()); } return pRel(); }
+  function pRel(){ let l = pAdd(); const t = peek(); if (t && t.k==='op' && ['=','==','<','>','≤','≥','≠'].includes(t.v)) { p++; l = nd(t.v, l, pAdd()); } return l; }
+  function pAdd(){ let l = pMul(); while (isOp('+') || isOp('-')) { const o = toks[p++].v; l = nd(o, l, pMul()); } return l; }
+  function pMul(){ let l = pUn(); while (isOp('*') || isOp('/')) { const o = toks[p++].v; l = nd(o, l, pUn()); } return l; }
+  function pUn(){
+    if (isOp('-')) { p++; const x = pUn(); return x.t === 'real' ? R(-x.v) : nd('NEG', x); }
+    if (isOp('+')) { p++; return pUn(); }
+    return pPow();
+  }
+  function pPow(){ const b = pPost(); if (isOp('^')) { p++; return nd('^', b, pUn()); } return b; }
+  function pPost(){ let x = pPrim(); while (isOp('!')) { p++; x = nd('!', x); } return x; }
+  function pPrim(){
+    const t = toks[p++]; if (!t) fail(E.syn);
+    if (t.k === 'num') return R(t.v);
+    if (t.k === 'op' && '\u222b\u2202\u2211'.includes(t.v) && isOp('(')) { t.k = 'id'; t.v = ({'\u222b':'\u222b','\u2202':'\u2202','\u2211':'\u03a3'})[t.v]; }
+    if (t.k === 'op') {
+      if (t.v === '(') { const x = pOr(); if (!isOp(')')) fail(E.syn); p++; return x; }
+      if (t.v === '√') return nd('√', pPost());
+      fail(E.syn);
+    }
+    if (isOp('(')) {
+      p++; const args = [];
+      if (!isOp(')')) for (;;) { args.push(pOr()); if (isOp(',')) { p++; continue; } break; }
+      if (!isOp(')')) fail(E.syn); p++;
+      return nd(t.v === 'SQRT' ? '√' : t.v, ...args);
+    }
+    return N(t.v, true);
+  }
+  const r = pOr(); if (p < toks.length) fail(E.syn); return r;
+}
+// ===== math: function registry, arithmetic, complex, matrices, bins, units =====
+const ENV = { angle:'RAD', numeric:false, base:'DEC', ws:64, m:null };
+const FN = {}, AR = {};
+const isNumO = o => o.t === 'real' || o.t === 'cplx';
+const cre = o => o.t === 'real' ? o.v : o.re, cim = o => o.t === 'real' ? 0 : o.im;
+const mkC = (re, im) => C(nz(re), nz(im));
+function chk(x){ if (x !== x) fail(E.ur); if (!isFinite(x)) fail(x > 0 ? E.ovf : E.nov); return nz(x); }
+const toNode = o => o.t === 'alg' ? o.e : o;
+const isSym = o => o.t === 'alg' || o.t === 'name';
+const sym = (name, args) => A({ f:name, a:args.map(toNode) });
+const toStr = o => o.t === 'str' ? o.v : fmtObj(o);
+const truthy = o => { if (o.t==='real') return o.v !== 0; if (o.t==='cplx') return o.re!==0||o.im!==0; if (o.t==='bin') return o.v !== 0n; fail(E.bat); };
+const PI = Math.PI;
+
+function unaryFn(name, impl){
+  const go = x => {
+    switch (x.t) {
+      case 'list': return L(x.v.map(go));
+      case 'tag': return TG(x.tag, go(x.o));
+      case 'name': case 'alg': return sym(name, [x]);
+      default: return impl(x);
+    }
+  };
+  FN[name] = a => go(a[0]); AR[name] = 1;
+}
+function binFn(name, impl, opt){
+  opt = opt || {};
+  const go = (a, b) => {
+    if (a.t === 'tag') a = a.o; if (b.t === 'tag') b = b.o;
+    if (isSym(a) || isSym(b)) { if (!(opt.str && (a.t==='str'||b.t==='str'))) return sym(name, [a, b]); }
+    if (!opt.noList && (a.t === 'list' || b.t === 'list')) {
+      if (a.t === 'list' && b.t === 'list') { if (a.v.length !== b.v.length) fail(E.dim); return L(a.v.map((x,i) => go(x, b.v[i]))); }
+      return a.t === 'list' ? L(a.v.map(x => go(x, b))) : L(b.v.map(y => go(a, y)));
+    }
+    return impl(a, b);
+  };
+  FN[name] = a => go(a[0], a[1]); AR[name] = 2;
+}
+// real/complex helper
+function realOrCx(rf, cf){
+  return x => {
+    if (x.t === 'real') return rf(x.v);
+    if (x.t === 'cplx') { if (!cf) fail(E.bat); return cf(x.re, x.im); }
+    fail(E.bat);
+  };
+}
+// ---- complex primitives (arrays [re,im]) ----
+const cMul = (a,b) => [a[0]*b[0]-a[1]*b[1], a[0]*b[1]+a[1]*b[0]];
+const cDiv = (a,b) => { const d = b[0]*b[0]+b[1]*b[1]; if (d === 0) fail(E.inf); return [(a[0]*b[0]+a[1]*b[1])/d, (a[1]*b[0]-a[0]*b[1])/d]; };
+const cExp = a => { const e = Math.exp(a[0]); return [e*Math.cos(a[1]), e*Math.sin(a[1])]; };
+const cLn = a => { if (a[0]===0 && a[1]===0) fail(E.inf); return [Math.log(Math.hypot(a[0],a[1])), Math.atan2(a[1],a[0])]; };
+const cSqrt = a => { const r = Math.hypot(a[0],a[1]); const re = Math.sqrt((r+a[0])/2); const im = Math.sqrt((r-a[0])/2); return [re, a[1] < 0 ? -im : im]; };
+const cAdd = (a,b) => [a[0]+b[0], a[1]+b[1]], cSub = (a,b) => [a[0]-b[0], a[1]-b[1]];
+const cSin = a => [Math.sin(a[0])*Math.cosh(a[1]), Math.cos(a[0])*Math.sinh(a[1])];
+const cCos = a => [Math.cos(a[0])*Math.cosh(a[1]), -Math.sin(a[0])*Math.sinh(a[1])];
+const cSinh = a => [Math.sinh(a[0])*Math.cos(a[1]), Math.cosh(a[0])*Math.sin(a[1])];
+const cCosh = a => [Math.cosh(a[0])*Math.cos(a[1]), Math.sinh(a[0])*Math.sin(a[1])];
+const cAsin = a => { const iz = [-a[1], a[0]]; const s = cSqrt(cSub([1,0], cMul(a,a))); const l = cLn(cAdd(iz, s)); return [l[1], -l[0]]; };
+const cAsinh = a => cLn(cAdd(a, cSqrt(cAdd(cMul(a,a),[1,0]))));
+const cAtanh = a => { const l = cLn(cDiv(cAdd([1,0],a), cSub([1,0],a))); return [l[0]/2, l[1]/2]; };
+const cAtan = a => { const l = cLn(cDiv(cAdd([0,1],a), cSub([0,1],a))); return [-l[1]/2, l[0]/2]; };
+const CC = a => mkC(a[0], a[1]);
+const arr = o => [cre(o), cim(o)];
+function cPowInt(a, n){ let r = [1,0], b = a; let k = Math.abs(n); while (k) { if (k & 1) r = cMul(r, b); b = cMul(b, b); k >>= 1; } return n < 0 ? cDiv([1,0], r) : r; }
+
+// ---- angle helpers ----
+const FULL = () => ENV.angle === 'DEG' ? 360 : ENV.angle === 'GRAD' ? 400 : 0;
+const toRad = x => ENV.angle === 'RAD' ? x : x * 2 * PI / FULL();
+const fromRad = x => ENV.angle === 'RAD' ? x : x * FULL() / (2 * PI);
+function sinA(x){ const F = FULL(); if (!F) return Math.sin(x); let r = x % F; if (r < 0) r += F; if (r === 0 || r === F/2) return 0; if (r === F/4) return 1; if (r === 3*F/4) return -1; return Math.sin(r*2*PI/F); }
+function cosA(x){ const F = FULL(); if (!F) return Math.cos(x); let r = x % F; if (r < 0) r += F; if (r === F/4 || r === 3*F/4) return 0; if (r === 0) return 1; if (r === F/2) return -1; return Math.cos(r*2*PI/F); }
+function tanA(x){ const F = FULL(); if (!F) return Math.tan(x); let r = x % (F/2); if (r < 0) r += F/2; if (r === 0) return 0; if (r === F/4) fail(E.inf); return Math.tan(r*2*PI/F); }
+
+unaryFn('SIN', realOrCx(x => R(chk(sinA(x))), (a,b) => CC(cSin([toRad(a),toRad(b)]))));
+unaryFn('COS', realOrCx(x => R(chk(cosA(x))), (a,b) => CC(cCos([toRad(a),toRad(b)]))));
+unaryFn('TAN', realOrCx(x => R(chk(tanA(x))), (a,b) => CC(cDiv(cSin([a,b]), cCos([a,b])))));
+unaryFn('ASIN', realOrCx(x => Math.abs(x) <= 1 ? R(chk(fromRad(Math.asin(x)))) : CC(cAsin([x,0])), (a,b) => CC(cAsin([a,b]))));
+unaryFn('ACOS', realOrCx(x => Math.abs(x) <= 1 ? R(chk(fromRad(Math.acos(x)))) : (r => CC([PI/2 - r[0], -r[1]]))(cAsin([x,0])), (a,b) => { const r = cAsin([a,b]); return CC([PI/2-r[0], -r[1]]); }));
+unaryFn('ATAN', realOrCx(x => R(chk(fromRad(Math.atan(x)))), (a,b) => CC(cAtan([a,b]))));
+unaryFn('SINH', realOrCx(x => R(chk(Math.sinh(x))), (a,b) => CC(cSinh([a,b]))));
+unaryFn('COSH', realOrCx(x => R(chk(Math.cosh(x))), (a,b) => CC(cCosh([a,b]))));
+unaryFn('TANH', realOrCx(x => R(chk(Math.tanh(x))), (a,b) => CC(cDiv(cSinh([a,b]), cCosh([a,b])))));
+unaryFn('ASINH', realOrCx(x => R(chk(Math.asinh(x))), (a,b) => CC(cAsinh([a,b]))));
+unaryFn('ACOSH', realOrCx(x => x >= 1 ? R(chk(Math.acosh(x))) : CC(cLn(cAdd([x,0], cMul(cSqrt([x+1,0]), cSqrt([x-1,0]))))), (a,b) => CC(cLn(cAdd([a,b], cMul(cSqrt([a+1,b]), cSqrt([a-1,b])))))));
+unaryFn('ATANH', realOrCx(x => Math.abs(x) < 1 ? R(chk(Math.atanh(x))) : CC(cAtanh([x,0])), (a,b) => CC(cAtanh([a,b]))));
+unaryFn('EXP', realOrCx(x => R(chk(Math.exp(x))), (a,b) => CC(cExp([a,b]))));
+unaryFn('LN', realOrCx(x => { if (x === 0) fail(E.inf); return x > 0 ? R(chk(Math.log(x))) : CC(cLn([x,0])); }, (a,b) => CC(cLn([a,b]))));
+unaryFn('LOG', realOrCx(x => { if (x === 0) fail(E.inf); return x > 0 ? R(chk(Math.log10(x))) : CC(cLn([x,0]).map(v=>v/Math.LN10)); }, (a,b) => CC(cLn([a,b]).map(v=>v/Math.LN10))));
+unaryFn('ALOG', realOrCx(x => R(chk(Math.pow(10,x))), (a,b) => CC(cExp([a*Math.LN10,b*Math.LN10]))));
+unaryFn('EXPM', realOrCx(x => R(chk(Math.expm1(x)))));
+unaryFn('LNP1', realOrCx(x => R(chk(Math.log1p(x)))));
+unaryFn('√', realOrCx(x => x >= 0 ? R(chk(Math.sqrt(x))) : mkC(0, Math.sqrt(-x)), (a,b) => CC(cSqrt([a,b]))));
+FN.SQRT = FN['√']; AR.SQRT = 1;
+unaryFn('SQ', x => mul(x, x));
+unaryFn('NEG', x => {
+  switch (x.t) { case 'real': return R(-x.v + 0); case 'cplx': return C(-x.re + 0, -x.im + 0); case 'vec': return V(x.v.map(v=>-v+0)); case 'mat': return M(x.v.map(r=>r.map(v=>-v+0)));
+    case 'unit': return U(-x.v, x.u); case 'bin': return B(BigInt.asUintN(ENV.ws, -x.v)); default: fail(E.bat); } });
+unaryFn('INV', x => div(R(1), x));
+unaryFn('ABS', x => {
+  switch (x.t) { case 'real': return R(Math.abs(x.v)); case 'cplx': return R(chk(Math.hypot(x.re,x.im))); case 'vec': return R(chk(Math.hypot(...x.v)));
+    case 'mat': return R(chk(Math.sqrt(x.v.flat().reduce((s,v)=>s+v*v,0)))); case 'unit': return U(Math.abs(x.v), x.u); default: fail(E.bat); } });
+unaryFn('SIGN', x => x.t === 'real' ? R(Math.sign(x.v)) : x.t === 'cplx' ? (m => m === 0 ? C(0,0) : mkC(x.re/m, x.im/m))(Math.hypot(x.re,x.im)) : fail(E.bat));
+unaryFn('IP', realOrCx(x => R(Math.trunc(x))));
+unaryFn('FP', realOrCx(x => R(nz(x - Math.trunc(x)))));
+unaryFn('FLOOR', realOrCx(x => R(Math.floor(x))));
+unaryFn('CEIL', realOrCx(x => R(Math.ceil(x))));
+unaryFn('MANT', realOrCx(x => x === 0 ? R(0) : R(nz(x / Math.pow(10, Math.floor(Math.log10(Math.abs(x))))))));
+unaryFn('XPON', realOrCx(x => x === 0 ? R(0) : R(Math.floor(Math.log10(Math.abs(x)) + 1e-14))));
+unaryFn('D→R', realOrCx(x => R(chk(x * PI / 180))));
+unaryFn('R→D', realOrCx(x => R(chk(x * 180 / PI))));
+unaryFn('RE', x => x.t === 'real' ? x : x.t === 'cplx' ? R(x.re) : fail(E.bat));
+unaryFn('IM', x => x.t === 'real' ? R(0) : x.t === 'cplx' ? R(x.im) : fail(E.bat));
+unaryFn('CONJ', x => x.t === 'real' ? x : x.t === 'cplx' ? C(x.re, -x.im + 0) : fail(E.bat));
+unaryFn('ARG', x => x.t === 'real' ? R(x.v >= 0 ? 0 : nz(fromRad(PI))) : x.t === 'cplx' ? R(nz(fromRad(Math.atan2(x.im, x.re)))) : fail(E.bat));
+function gamma(x){
+  if (x < 0.5) return PI / (Math.sin(PI*x) * gamma(1-x));
+  x -= 1; const g = 7, c = [0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  let a = c[0]; const t = x + g + 0.5; for (let i = 1; i < 9; i++) a += c[i] / (x + i);
+  return Math.sqrt(2*PI) * Math.pow(t, x+0.5) * Math.exp(-t) * a;
+}
+unaryFn('!', realOrCx(x => {
+  if (Number.isInteger(x)) { if (x < 0) fail(E.bav); if (x > 170) fail(E.ovf); let r = 1; for (let i = 2; i <= x; i++) r *= i; return R(nz(r)); }
+  if (x < -0.5 && Number.isInteger(x)) fail(E.bav); return R(chk(gamma(x + 1))); }));
+FN.FACT = FN['!']; AR.FACT = 1;
+unaryFn('→NUM', x => x); // real placeholder; real impl in machine
+unaryFn('RAND', x => x);
+
+// ---- arithmetic ----
+function dimEq(a, b){ if (a.length !== b.length) fail(E.dim); }
+function add(a, b){
+  if (a.t === 'real' && b.t === 'real') return R(chk(a.v + b.v));
+  if (isNumO(a) && isNumO(b)) return mkC(cre(a)+cre(b), cim(a)+cim(b));
+  if (a.t === 'str' || b.t === 'str') return S(toStr(a) + toStr(b));
+  if (a.t === 'vec' && b.t === 'vec') { dimEq(a.v, b.v); return V(a.v.map((x,i) => chk(x + b.v[i]))); }
+  if (a.t === 'mat' && b.t === 'mat') { if (a.v.length !== b.v.length || a.v[0].length !== b.v[0].length) fail(E.dim); return M(a.v.map((r,i) => r.map((x,j) => chk(x + b.v[i][j])))); }
+  if (a.t === 'bin' || b.t === 'bin') return binArith('+', a, b);
+  if (a.t === 'unit' || b.t === 'unit') return unitAdd(a, b, 1);
+  fail(E.bat);
+}
+function sub(a, b){
+  if (a.t === 'real' && b.t === 'real') return R(chk(a.v - b.v));
+  if (isNumO(a) && isNumO(b)) return mkC(cre(a)-cre(b), cim(a)-cim(b));
+  if (a.t === 'vec' && b.t === 'vec') { dimEq(a.v, b.v); return V(a.v.map((x,i) => chk(x - b.v[i]))); }
+  if (a.t === 'mat' && b.t === 'mat') { if (a.v.length !== b.v.length || a.v[0].length !== b.v[0].length) fail(E.dim); return M(a.v.map((r,i) => r.map((x,j) => chk(x - b.v[i][j])))); }
+  if (a.t === 'bin' || b.t === 'bin') return binArith('-', a, b);
+  if (a.t === 'unit' || b.t === 'unit') return unitAdd(a, b, -1);
+  fail(E.bat);
+}
+function mul(a, b){
+  if (a.t === 'real' && b.t === 'real') return R(chk(a.v * b.v));
+  if (isNumO(a) && isNumO(b)) return mkC(cre(a)*cre(b)-cim(a)*cim(b), cre(a)*cim(b)+cim(a)*cre(b));
+  if (a.t === 'real' && b.t === 'vec') return V(b.v.map(x => chk(a.v * x)));
+  if (a.t === 'vec' && b.t === 'real') return V(a.v.map(x => chk(b.v * x)));
+  if (a.t === 'real' && b.t === 'mat') return M(b.v.map(r => r.map(x => chk(a.v * x))));
+  if (a.t === 'mat' && b.t === 'real') return M(a.v.map(r => r.map(x => chk(b.v * x))));
+  if (a.t === 'mat' && b.t === 'mat') return M(matMul(a.v, b.v));
+  if (a.t === 'mat' && b.t === 'vec') { if (a.v[0].length !== b.v.length) fail(E.dim); return V(matMul(a.v, b.v.map(x => [x])).map(r => r[0])); }
+  if (a.t === 'bin' || b.t === 'bin') return binArith('*', a, b);
+  if (a.t === 'unit' || b.t === 'unit') return unitMul(a, b, 1);
+  fail(E.bat);
+}
+function div(a, b){
+  if (a.t === 'real' && b.t === 'real') { if (b.v === 0) fail(E.inf); return R(chk(a.v / b.v)); }
+  if (isNumO(a) && isNumO(b)) return CC(cDiv(arr(a), arr(b)));
+  if (a.t === 'vec' && b.t === 'real') { if (b.v === 0) fail(E.inf); return V(a.v.map(x => chk(x / b.v))); }
+  if (a.t === 'mat' && b.t === 'real') { if (b.v === 0) fail(E.inf); return M(a.v.map(r => r.map(x => chk(x / b.v)))); }
+  if (b.t === 'mat' && a.t === 'mat') return M(matMul(matInv(b.v), a.v));
+  if (b.t === 'mat' && a.t === 'vec') { if (b.v.length !== a.v.length) fail(E.dim); return V(matMul(matInv(b.v), a.v.map(x => [x])).map(r => r[0])); }
+  if (a.t === 'bin' || b.t === 'bin') return binArith('/', a, b);
+  if (a.t === 'unit' || b.t === 'unit') return unitMul(a, b, -1);
+  fail(E.bat);
+}
+function pow(a, b){
+  if (a.t === 'real' && b.t === 'real') {
+    if (a.v === 0 && b.v < 0) fail(E.inf);
+    if (a.v < 0 && !Number.isInteger(b.v)) return CC(cExp([b.v * Math.log(-a.v), b.v * PI]));
+    return R(chk(Math.pow(a.v, b.v)));
+  }
+  if (isNumO(a) && isNumO(b)) {
+    if (b.t === 'real' && Number.isInteger(b.v) && Math.abs(b.v) <= 1000) return CC(cPowInt(arr(a), b.v));
+    if (a.t === 'real' && a.v === 0) return R(0);
+    return CC(cExp(cMul(arr(b), cLn(arr(a)))));
+  }
+  if (a.t === 'mat' && b.t === 'real' && Number.isInteger(b.v)) {
+    const n = a.v.length; if (n !== a.v[0].length) fail(E.dim);
+    let base = b.v < 0 ? matInv(a.v) : a.v, r = idn(n); for (let k = Math.abs(b.v); k; k >>= 1) { if (k & 1) r = matMul(r, base); base = matMul(base, base); } return M(r);
+  }
+  if (a.t === 'unit' && b.t === 'real') return U(chk(Math.pow(a.v, b.v)), a.u.map(x => [x[0], x[1] * b.v]));
+  if (a.t === 'bin' || b.t === 'bin') return binArith('^', a, b);
+  fail(E.bat);
+}
+binFn('+', (a, b) => add(a, b), { noList: true, str: true });
+{ // list '+' : concatenation / append
+  const base = FN['+'];
+  FN['+'] = ([a, b]) => {
+    if (a.t === 'list' && b.t === 'list') return L(a.v.concat(b.v));
+    if (a.t === 'list') return L(a.v.concat([b]));
+    if (b.t === 'list') return L([a].concat(b.v));
+    return base([a, b]);
+  };
+}
+binFn('-', sub); binFn('*', mul); binFn('/', div); binFn('^', pow);
+binFn('MOD', (a, b) => { if (a.t !== 'real' || b.t !== 'real') fail(E.bat); if (b.v === 0) return a; return R(chk(a.v - b.v * Math.floor(a.v / b.v))); });
+binFn('MIN', (a, b) => (a.t !== 'real' || b.t !== 'real') ? fail(E.bat) : R(Math.min(a.v, b.v)));
+binFn('MAX', (a, b) => (a.t !== 'real' || b.t !== 'real') ? fail(E.bat) : R(Math.max(a.v, b.v)));
+binFn('%', (a, b) => (a.t !== 'real' || b.t !== 'real') ? fail(E.bat) : R(chk(a.v * b.v / 100)));
+binFn('%CH', (a, b) => (a.t !== 'real' || b.t !== 'real') ? fail(E.bat) : R(chk((b.v - a.v) / a.v * 100)));
+binFn('%T', (a, b) => (a.t !== 'real' || b.t !== 'real') ? fail(E.bat) : R(chk(b.v / a.v * 100)));
+binFn('XROOT', (a, b) => pow(b, div(R(1), a)));
+binFn('COMB', (a, b) => { const n = a.v, k = b.v; if (!(Number.isInteger(n) && Number.isInteger(k)) || n < 0 || k < 0 || k > n) fail(E.bav); let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return R(nz(Math.round(r))); });
+binFn('PERM', (a, b) => { const n = a.v, k = b.v; if (!(Number.isInteger(n) && Number.isInteger(k)) || n < 0 || k < 0 || k > n) fail(E.bav); let r = 1; for (let i = 0; i < k; i++) r *= (n - i); return R(chk(r)); });
+function rndTo(x, n, trunc){
+  if (n >= 0) { const p = Math.pow(10, n); const v = x * p; return (trunc ? Math.trunc(v) : Math.sign(v) * Math.floor(Math.abs(v) + 0.5 + 1e-12)) / p; }
+  const sig = -n; if (x === 0) return 0; const e = Math.floor(Math.log10(Math.abs(x))); const p = Math.pow(10, sig - 1 - e); const v = x * p;
+  return (trunc ? Math.trunc(v) : Math.sign(v) * Math.floor(Math.abs(v) + 0.5)) / p;
+}
+binFn('RND', (a, b) => { if (b.t !== 'real') fail(E.bat); return a.t === 'real' ? R(nz(rndTo(a.v, b.v))) : a.t === 'vec' ? V(a.v.map(x=>nz(rndTo(x,b.v)))) : fail(E.bat); }, { noList: true });
+binFn('TRNC', (a, b) => { if (b.t !== 'real') fail(E.bat); return a.t === 'real' ? R(nz(rndTo(a.v, b.v, true))) : fail(E.bat); }, { noList: true });
+binFn('R→C', (a, b) => (a.t !== 'real' || b.t !== 'real') ? fail(E.bat) : C(a.v, b.v));
+// comparisons
+function cmpVals(a, b){
+  if (a.t === 'real' && b.t === 'real') return a.v - b.v;
+  if (a.t === 'str' && b.t === 'str') return a.v < b.v ? -1 : a.v > b.v ? 1 : 0;
+  if (a.t === 'bin' || b.t === 'bin') { const x = toBig(a), y = toBig(b); return x < y ? -1 : x > y ? 1 : 0; }
+  if (a.t === 'unit' && b.t === 'unit') { const d = unitAdd(a, b, -1); return d.v; }
+  fail(E.bat);
+}
+function same(a, b){
+  if (a.t !== b.t) return (a.t === 'bin' && b.t === 'real') ? false : false;
+  switch (a.t) {
+    case 'real': return a.v === b.v; case 'cplx': return a.re === b.re && a.im === b.im;
+    case 'str': return a.v === b.v; case 'name': return a.v === b.v && a.q === b.q;
+    case 'bin': return a.v === b.v; case 'unit': return a.v === b.v && fmtUnit(a.u) === fmtUnit(b.u);
+    case 'tag': return a.tag === b.tag && same(a.o, b.o);
+    default: return fmtObj(a) === fmtObj(b);
+  }
+}
+const mkCmp = (name, f) => binFn(name, (a, b) => R(f(cmpVals(a, b)) ? 1 : 0));
+mkCmp('<', c => c < 0); mkCmp('>', c => c > 0); mkCmp('≤', c => c <= 0); mkCmp('≥', c => c >= 0);
+binFn('==', (a, b) => R(same(a, b) || (a.t==='real'&&b.t==='cplx'&&b.im===0&&a.v===b.re) ? 1 : 0), { noList: true });
+binFn('≠', (a, b) => R(same(a, b) ? 0 : 1), { noList: true });
+binFn('=', (a, b) => sym('=', [a, b]), { noList: true });
+FN.SAME = ([a, b]) => R(same(a, b) ? 1 : 0); AR.SAME = 2;
+const logic = (name, f, bf) => binFn(name, (a, b) => {
+  if (a.t === 'bin' || b.t === 'bin') return B(BigInt.asUintN(ENV.ws, bf(toBig(a), toBig(b))));
+  return R(f(truthy(a), truthy(b)) ? 1 : 0); });
+logic('AND', (x,y)=>x&&y, (x,y)=>x&y); logic('OR', (x,y)=>x||y, (x,y)=>x|y); logic('XOR', (x,y)=>x!==y, (x,y)=>x^y);
+unaryFn('NOT', x => x.t === 'bin' ? B(BigInt.asUintN(ENV.ws, ~x.v)) : R(truthy(x) ? 0 : 1));
+FN.IFTE = null;
+
+// ---- binary integers ----
+function toBig(o){ if (o.t === 'bin') return o.v; if (o.t === 'real') return BigInt.asUintN(ENV.ws, BigInt(Math.trunc(Math.abs(o.v)))); fail(E.bat); }
+function binArith(op, a, b){
+  const x = toBig(a), y = toBig(b); let r;
+  switch (op) { case '+': r = x + y; break; case '-': r = x - y; break; case '*': r = x * y; break;
+    case '/': if (y === 0n) fail(E.inf); r = x / y; break; case '^': r = x ** y; break; }
+  return B(BigInt.asUintN(ENV.ws, r));
+}
+// ---- matrices ----
+function matMul(a, b){
+  if (a[0].length !== b.length) fail(E.dim);
+  return a.map(r => b[0].map((_, j) => chk(r.reduce((s, x, k) => s + x * b[k][j], 0))));
+}
+function idn(n){ return Array.from({length:n}, (_, i) => Array.from({length:n}, (_, j) => i === j ? 1 : 0)); }
+function lu(a){
+  const n = a.length; if (n !== a[0].length) fail(E.dim);
+  const m = a.map(r => r.slice()); let sign = 1; const perm = [...Array(n).keys()];
+  for (let c = 0; c < n; c++) {
+    let p = c; for (let r = c+1; r < n; r++) if (Math.abs(m[r][c]) > Math.abs(m[p][c])) p = r;
+    if (m[p][c] === 0) return { singular:true, sign:0, m, perm };
+    if (p !== c) { [m[p], m[c]] = [m[c], m[p]]; [perm[p], perm[c]] = [perm[c], perm[p]]; sign = -sign; }
+    for (let r = c+1; r < n; r++) { const f = m[r][c] / m[c][c]; m[r][c] = f; for (let k = c+1; k < n; k++) m[r][k] -= f * m[c][k]; }
+  }
+  return { singular:false, sign, m, perm };
+}
+function matDet(a){ const d = lu(a); if (d.singular) return 0; let r = d.sign; for (let i = 0; i < a.length; i++) r *= d.m[i][i]; return nz(r); }
+function matInv(a){
+  const n = a.length; const d = lu(a); if (d.singular) fail('Infinite Result');
+  const res = Array.from({length:n}, () => Array(n).fill(0));
+  for (let c = 0; c < n; c++) {
+    const y = Array(n).fill(0);
+    for (let i = 0; i < n; i++) { let s = d.perm[i] === c ? 1 : 0; for (let k = 0; k < i; k++) s -= d.m[i][k] * y[k]; y[i] = s; }
+    for (let i = n-1; i >= 0; i--) { let s = y[i]; for (let k = i+1; k < n; k++) s -= d.m[i][k] * res[k][c]; res[i][c] = s / d.m[i][i]; }
+  }
+  return res.map(r => r.map(nz));
+}
+unaryFn('INV', x => x.t === 'mat' ? M(matInv(x.v)) : div(R(1), x));
+unaryFn('DET', x => x.t === 'mat' ? R(matDet(x.v)) : fail(E.bat));
+unaryFn('TRN', x => x.t === 'mat' ? M(x.v[0].map((_, j) => x.v.map(r => r[j]))) : x.t === 'vec' ? M([x.v.slice()]) : fail(E.bat));
+
+// ---- units ----
+const BASEU = ['m','kg','s','A','K','mol','cd','rad'];
+const UT = {};
+(function(){
+  const d = (...v) => { const o = Array(8).fill(0); v.forEach(([i, e]) => o[i] = e); return o; };
+  const L_ = d([0,1]), M_ = d([1,1]), T_ = d([2,1]), I_ = d([3,1]), K_ = d([4,1]), N_ = d([5,1]), CD = d([6,1]), RAD = d([7,1]);
+  const add = (names, f, dm, off) => names.split(' ').forEach(n => UT[n] = { f, d:dm, off });
+  const mul = (a, b) => a.map((x, i) => x + b[i]);
+  const area = d([0,2]), vol = d([0,3]), vel = d([0,1],[2,-1]);
+  const force = d([1,1],[0,1],[2,-2]), energy = d([1,1],[0,2],[2,-2]), power = d([1,1],[0,2],[2,-3]), press = d([1,1],[0,-1],[2,-2]);
+  add('m', 1, L_); add('in', .0254, L_); add('ft', .3048, L_); add('yd', .9144, L_); add('mi', 1609.344, L_); add('nmi', 1852, L_);
+  add('mil', 2.54e-5, L_); add('Å', 1e-10, L_); add('ly', 9.4607304725808e15, L_); add('pc', 3.08567758e16, L_); add('au', 1.495978707e11, L_); add('fermi', 1e-15, L_);
+  add('m^2', 1, area); add('acre', 4046.8564224, area); add('ha', 10000, area);
+  add('l', .001, vol); add('gal', .003785411784, vol); add('qt', .000946352946, vol); add('pt', .000473176473, vol); add('cup', .0002365882365, vol);
+  add('floz', 2.95735295625e-5, vol); add('tbsp', 1.47867647813e-5, vol); add('tsp', 4.92892159375e-6, vol); add('galUK', .00454609, vol); add('bbl', .158987294928, vol);
+  add('s', 1, T_); add('min', 60, T_); add('h', 3600, T_); add('d', 86400, T_); add('yr', 31556925.9747, T_);
+  add('Hz', 1, d([2,-1]));
+  add('mph', .44704, vel); add('kph', 1 / 3.6, vel); add('knot', 1852 / 3600, vel);
+  add('kg', 1, M_); add('g', .001, M_); add('lb', .45359237, M_); add('oz', .028349523125, M_); add('slug', 14.5939029372, M_);
+  add('ton', 907.18474, M_); add('mton', 1000, M_); add('ct', .0002, M_); add('grain', 6.479891e-5, M_); add('u', 1.66053873e-27, M_);
+  add('N', 1, force); add('lbf', 4.4482216152605, force); add('dyn', 1e-5, force); add('kip', 4448.2216152605, force); add('kgf', 9.80665, force); add('gf', .00980665, force);
+  add('J', 1, energy); add('erg', 1e-7, energy); add('cal', 4.1868, energy); add('Btu', 1055.05585262, energy); add('kWh', 3.6e6, energy); add('eV', 1.602176462e-19, energy); add('therm', 105506000, energy);
+  add('W', 1, power); add('hp', 745.699871582, power);
+  add('Pa', 1, press); add('bar', 1e5, press); add('atm', 101325, press); add('psi', 6894.75729317, press); add('torr', 133.322368421, press); add('mmHg', 133.322387415, press); add('inHg', 3386.38815789, press);
+  add('K', 1, K_); add('°C', 1, K_, 273.15); add('°F', 5 / 9, K_, 459.67 * 5 / 9); add('R', 5 / 9, K_);
+  add('A', 1, I_); add('C', 1, mul(I_, T_)); add('V', 1, d([1,1],[0,2],[2,-3],[3,-1])); add('ohm', 1, d([1,1],[0,2],[2,-3],[3,-2]));
+  add('F', 1, d([1,-1],[0,-2],[2,4],[3,2])); add('H', 1, d([1,1],[0,2],[2,-2],[3,-2])); add('S', 1, d([1,-1],[0,-2],[2,3],[3,2]));
+  add('T', 1, d([1,1],[2,-2],[3,-1])); add('Wb', 1, d([1,1],[0,2],[2,-2],[3,-1])); add('G', 1e-4, d([1,1],[2,-2],[3,-1]));
+  add('mol', 1, N_); add('cd', 1, CD);
+  add('rad', 1, RAD); add('°', PI / 180, RAD); add('grad', PI / 200, RAD); add('arcmin', PI / 10800, RAD); add('arcs', PI / 648000, RAD);
+})();
+const PREF = { y:1e-24, z:1e-21, a:1e-18, f:1e-15, p:1e-12, n:1e-9, 'μ':1e-6, u:1e-6, m:1e-3, c:1e-2, d:1e-1, da:10, h:100, k:1e3, M:1e6, G:1e9, T:1e12, P:1e15, E:1e18 };
+const PREFABLE = new Set(['m','g','s','A','V','W','J','N','Pa','Hz','C','F','H','T','ohm','S','l','mol','Wb','eV','bar','cd','K','Wb']);
+function unitInfo(name){
+  if (UT[name]) return UT[name];
+  for (const p of Object.keys(PREF).sort((a,b)=>b.length-a.length)) if (name.startsWith(p) && PREFABLE.has(name.slice(p.length))) {
+    const b = UT[name.slice(p.length)]; if (b) return { f:b.f * PREF[p], d:b.d, off:b.off ? 0 : undefined, pref:true };
+  }
+  fail('Invalid Unit');
+}
+function parseUnit(s){
+  let i = 0; const out = [];
+  function term(sign){
+    let m;
+    if (s[i] === '(') { i++; expr(sign); if (s[i] === ')') i++; return; }
+    m = /^[A-Za-z°ÅμΩ][A-Za-z0-9°Åμ]*/.exec(s.slice(i)); if (!m) fail(E.syn);
+    let name = m[0]; i += name.length; let e = 1;
+    if (s[i] === '^') { const mm = /^\^(-?\d+\.?\d*)/.exec(s.slice(i)); if (!mm) fail(E.syn); e = parseFloat(mm[1]); i += mm[0].length; }
+    // handle names that ended with digits grabbing an exponent-less number (e.g. m2) -> unsupported
+    unitInfo(name === 'Ω' ? 'ohm' : name); out.push([name === 'Ω' ? 'ohm' : name, e * sign]);
+  }
+  function expr(sign){ term(sign); while (i < s.length && (s[i] === '*' || s[i] === '/')) { const sg = s[i] === '/' ? -sign : sign; i++; term(sg); } }
+  expr(1); if (i < s.length && s[i] !== ')') fail(E.syn);
+  return mergeUnits(out);
+}
+function mergeUnits(u){
+  const m = new Map(); u.forEach(([n, e]) => m.set(n, (m.get(n) || 0) + e));
+  return [...m].filter(x => x[1] !== 0);
+}
+function unitDims(u){ const d = Array(8).fill(0); let f = 1; u.forEach(([n, e]) => { const i = unitInfo(n); f *= Math.pow(i.f, e); i.d.forEach((x, k) => d[k] += x * e); }); return { d, f }; }
+function unitBaseVal(o){
+  if (o.u.length === 1 && o.u[0][1] === 1) { const i = unitInfo(o.u[0][0]); if (i.off !== undefined && i.off !== 0) return { v:(o.v) * i.f + i.off, d:i.d, f:i.f }; }
+  const { d, f } = unitDims(o.u); return { v:o.v * f, d, f };
+}
+function unitAdd(a, b, sg){
+  if (a.t !== 'unit' || b.t !== 'unit') fail(E.bat);
+  const x = unitBaseVal(a), y = unitBaseVal(b); if (x.d.some((v, i) => v !== y.d[i])) fail('Inconsistent Units');
+  const r = x.v + sg * y.v; const i0 = a.u.length === 1 ? unitInfo(a.u[0][0]) : null;
+  if (i0 && i0.off) return U(chk((r - i0.off) / i0.f), a.u);
+  return U(chk(r / x.f), a.u);
+}
+function unitMul(a, b, sg){
+  const ua = a.t === 'unit' ? a : null, ub = b.t === 'unit' ? b : null;
+  const va = ua ? ua.v : a.t === 'real' ? a.v : fail(E.bat), vb = ub ? ub.v : b.t === 'real' ? b.v : fail(E.bat);
+  if (sg < 0 && vb === 0) fail(E.inf);
+  const u = mergeUnits((ua ? ua.u : []).concat((ub ? ub.u : []).map(x => [x[0], x[1] * sg])));
+  const v = chk(sg > 0 ? va * vb : va / vb);
+  return u.length ? U(v, u) : R(v);
+}
+function convertUnit(a, b){
+  if (a.t !== 'unit' || b.t !== 'unit') fail(E.bat);
+  const x = unitBaseVal(a); const t = unitBaseVal(U(1, b.u)); const tz = unitBaseVal(U(0, b.u));
+  if (x.d.some((v, i) => v !== t.d[i])) fail('Inconsistent Units');
+  if (b.u.length === 1 && unitInfo(b.u[0][0]).off !== undefined && unitInfo(b.u[0][0]).off !== 0 || (b.u.length===1 && b.u[0][0]==='°C')) {
+    const i = unitInfo(b.u[0][0]); return U(nz((x.v - i.off) / i.f), b.u);
+  }
+  return U(nz(x.v / t.v), b.u);
+}
+function ubase(a){
+  const { d, f } = unitDims(a.u); const u = []; d.forEach((e, i) => { if (e) u.push([BASEU[i], e]); });
+  return U(nz(unitBaseVal(a).v), u);
+}
+// ===== Machine: stack, variables, interpreter, commands =====
+const CMD = Object.create(null), CMDG = Object.create(null);
+const CONST = { 'π': R(PI12), 'e': R(E12), 'i': C(0, 1) };
+const codeCache = new WeakMap();
+function compile(arr){
+  if (codeCache.has(arr)) return codeCache.get(arr);
+  let i = 0;
+  const isKw = o => o.t === 'name' && !o.q && KW.has(o.v);
+  function seq(terms){
+    const out = [];
+    while (i < arr.length) {
+      const o = arr[i];
+      if (isKw(o)) {
+        if (terms && terms.includes(o.v)) { i++; return [out, o.v]; }
+        i++; out.push(struct(o.v)); continue;
       }
-      toast(engMode ? 'ENG MODE ON' : 'ENG MODE OFF', 'info');
-      break;
-    case 'eng':
-      break; // handled by togeng now
+      out.push({ k:'obj', o }); i++;
+    }
+    if (terms) fail(E.syn);
+    return [out, null];
   }
-  render();
-}
-
-function bop(fn) {
-  if (buf !== '') pushBuf();
-  if (!need(2)) return;
-  var b=stk.pop(), a=stk.pop(), r=fn(a,b);
-  if (r === null) { stk.push(a); stk.push(b); return; }
-  stk.push(r);
-}
-
-function uop(fn) {
-  if (buf !== '') pushBuf();
-  if (!need(1)) return;
-  var a=stk.pop(), r=fn(a);
-  if (r === null) { stk.push(a); return; }
-  stk.push(r);
-}
-
-// ── Equation modal ─────────────────────────────────────
-function showEq(title, formula, info, result) {
-  document.getElementById('eqtitle').textContent = title;
-  document.getElementById('eqform').textContent = formula;
-  document.getElementById('eqinfo').innerHTML = info;
-  pendVal = (result !== null && isFinite(result)) ? result : null;
-  document.getElementById('eqresult').textContent = pendVal !== null ? '= ' + fmt(pendVal) : 'ERROR';
-  document.getElementById('eqbtn').textContent = pendVal !== null ? 'PUSH TO STACK' : 'CLOSE';
-  document.getElementById('eqmod').className = 'show';
-}
-
-function closeEq() {
-  document.getElementById('eqmod').className = '';
-  if (pendVal !== null) { stk.push(pendVal); pendVal = null; }
-  render();
-}
-
-// ── Electrical equations ───────────────────────────────
-function calcXc() {
-  if (buf !== '') pushBuf();
-  if (!need(2)) return;
-  var C=stk[stk.length-1], f=stk[stk.length-2];
-  if (f<=0||C<=0) { showEq('CAPACITIVE REACTANCE','Xc = 1/(2\u03c0fC)','<b>Error:</b> f and C must be &gt; 0',null); return; }
-  stk.pop(); stk.pop(); render();
-  showEq('CAPACITIVE REACTANCE','Xc = 1 / (2\u03c0 \u00d7 f \u00d7 C)',
-    'Level 2 (f): <b>'+fmt(f)+' Hz</b><br>Level 1 (C): <b>'+fmt(C)+' F</b>',
-    1/(2*Math.PI*f*C));
-}
-
-function calcXL() {
-  if (buf !== '') pushBuf();
-  if (!need(2)) return;
-  var L=stk[stk.length-1], f=stk[stk.length-2];
-  if (f<0||L<0) { showEq('INDUCTIVE REACTANCE','XL = 2\u03c0fL','<b>Error:</b> f and L must be \u2265 0',null); return; }
-  stk.pop(); stk.pop(); render();
-  showEq('INDUCTIVE REACTANCE','XL = 2\u03c0 \u00d7 f \u00d7 L',
-    'Level 2 (f): <b>'+fmt(f)+' Hz</b><br>Level 1 (L): <b>'+fmt(L)+' H</b>',
-    2*Math.PI*f*L);
-}
-
-function calcFC() {
-  if (buf !== '') pushBuf();
-  if (!need(2)) return;
-  var C=stk[stk.length-1], R=stk[stk.length-2];
-  if (R<=0||C<=0) { showEq('RC CUTOFF FREQ','fc = 1/(2\u03c0RC)','<b>Error:</b> R and C must be &gt; 0',null); return; }
-  stk.pop(); stk.pop(); render();
-  showEq('RC CUTOFF FREQUENCY','fc = 1 / (2\u03c0 \u00d7 R \u00d7 C)',
-    'Level 2 (R): <b>'+fmt(R)+' \u03a9</b><br>Level 1 (C): <b>'+fmt(C)+' F</b>',
-    1/(2*Math.PI*R*C));
-}
-
-function calcPar() {
-  if (buf !== '') pushBuf();
-  if (!need(2)) return;
-  var R2=stk[stk.length-1], R1=stk[stk.length-2];
-  if (R1<=0||R2<=0) { toast('R MUST BE > 0'); return; }
-  stk.pop(); stk.pop();
-  stk.push((R1*R2)/(R1+R2));
-  toast('R\u2016 = '+fmt(stk[stk.length-1])+' \u03a9', 'info');
-  render();
-}
-
-// ── Variable storage ───────────────────────────────────
-function openVar(mode) {
-  varMode = mode;
-  document.getElementById('vartitle').textContent = mode==='sto' ? 'STORE VARIABLE' : 'RECALL VARIABLE';
-  document.getElementById('stobtn').style.display = mode==='sto' ? '' : 'none';
-  document.getElementById('rclbtn').style.display = mode==='rcl' ? '' : 'none';
-  renderVars();
-  document.getElementById('varpanel').className = 'show';
-}
-
-function closeVar() { document.getElementById('varpanel').className = ''; render(); }
-
-function renderVars() {
-  var list = document.getElementById('varlist');
-  var keys = Object.keys(vars);
-  if (!keys.length) {
-    list.innerHTML = '<div style="color:#444;font-size:10px;text-align:center">No variables stored</div>';
-    return;
+  function struct(w){
+    switch (w) {
+      case 'IF': { const [c] = seq(['THEN']); const [t, w2] = seq(['ELSE','END']); let e = null; if (w2 === 'ELSE') [e] = seq(['END']); return { k:'IF', c, t, e }; }
+      case 'IFERR': { const [b] = seq(['THEN']); const [t, w2] = seq(['ELSE','END']); let e = null; if (w2 === 'ELSE') [e] = seq(['END']); return { k:'IFERR', b, t, e }; }
+      case 'CASE': { const cl = []; let d = null; for (;;) { const [x, w2] = seq(['THEN','END']); if (w2 === 'END') { d = x; break; } const [b] = seq(['END']); cl.push({ c:x, t:b }); } return { k:'CASE', cl, d }; }
+      case 'START': { const [b, w2] = seq(['NEXT','STEP']); return { k:'START', b, step:w2 === 'STEP' }; }
+      case 'FOR': { const v = arr[i++]; if (!v || v.t !== 'name') fail(E.syn); const [b, w2] = seq(['NEXT','STEP']); return { k:'FOR', v:v.v, b, step:w2 === 'STEP' }; }
+      case 'DO': { const [b] = seq(['UNTIL']); const [c] = seq(['END']); return { k:'DO', b, c }; }
+      case 'WHILE': { const [c] = seq(['REPEAT']); const [b] = seq(['END']); return { k:'WHILE', c, b }; }
+      case '→': {
+        const names = []; while (i < arr.length && arr[i].t === 'name' && !arr[i].q && !KW.has(arr[i].v)) names.push(arr[i++].v);
+        const body = arr[i++]; if (!body) fail(E.syn);
+        if (body.t === 'prog') return { k:'LOCAL', names, b:compile(body.v) };
+        return { k:'LOCAL', names, alg:body };
+      }
+    }
+    fail(E.syn);
   }
-  list.innerHTML = keys.map(function(n) {
-    return '<div class="varitem" onclick="clickVar(\''+n+'\')">'
-      +'<span class="vname">'+n+'</span>'
-      +'<span class="vval">'+fmt(vars[n])+'</span>'
-      +'<span class="vdel" onclick="event.stopPropagation();delVar(\''+n+'\')">&#10005;</span>'
-      +'</div>';
-  }).join('');
+  const [code] = seq(null); codeCache.set(arr, code); return code;
 }
 
-function doSto() {
-  if (buf !== '') pushBuf();
-  var name = document.getElementById('varname').value.trim().toUpperCase();
-  if (!name) { toast('ENTER A NAME'); return; }
-  if (!need(1)) return;
-  vars[name] = stk[stk.length-1];
-  toast('STORED \u2192 ' + name, 'info');
-  document.getElementById('varname').value = '';
-  renderVars();
-}
-
-function doRcl() {
-  var name = document.getElementById('varname').value.trim().toUpperCase();
-  if (!name) { toast('ENTER A NAME'); return; }
-  if (!(name in vars)) { toast(name + ' NOT FOUND'); return; }
-  stk.push(vars[name]);
-  toast('RECALLED ' + name, 'info');
-  closeVar();
-}
-
-function clickVar(name) {
-  if (varMode === 'rcl') { stk.push(vars[name]); toast('RECALLED '+name,'info'); closeVar(); }
-  else document.getElementById('varname').value = name;
-}
-
-function delVar(name) { delete vars[name]; renderVars(); }
-
-// ── DUPN modal ────────────────────────────────────────
-function closeDupn(doIt) {
-  var mod = document.getElementById('dupnmod');
-  mod.style.display = 'none';
-  if (!doIt) return;
-  var n = parseInt(document.getElementById('dupn-input').value, 10);
-  if (isNaN(n) || n < 1) { toast('ENTER A NUMBER'); return; }
-  if (stk.length < n) { toast('TOO FEW ARGS'); return; }
-  var slice = stk.slice(stk.length - n);
-  for (var i = 0; i < n; i++) stk.push(slice[i]);
-  toast('DUPED ' + n + ' LEVEL' + (n>1?'S':''), 'info');
-  render();
-}
-
-// ── RAD/DEG toggle ────────────────────────────────────
-function toggleDeg() {
-  degMode = !degMode;
-  var btn = document.getElementById('sk-radeg');
-  var lbl = document.getElementById('sk-radeg-lbl');
-  if (degMode) {
-    btn.className = 'sk radeg deg';
-    lbl.textContent = 'DEG';
-    document.querySelector('.stat.on').textContent = 'DEG';
-  } else {
-    btn.className = 'sk radeg';
-    lbl.textContent = 'RAD';
-    document.querySelector('.stat').textContent = 'RAD';
+class Machine {
+  constructor(){
+    this.stack = []; this.home = { t:'dir', name:'HOME', vars:new Map(), parent:null }; this.cur = this.home;
+    this.env = []; this.fmt = { mode:'STD', n:12 }; this.coord = 'RECT'; this.flags = new Set();
+    this.popLog = []; this.popLogKeep = []; this.undoSt = null; this.errm = ''; this.errn = 0; this.halted = null; this.haltReq = null; this.pend = null;
+    this.disp = null; this.req = null; this.beeps = []; this.keyQ = []; this.steps = 0; this.deadline = 0;
+    this.plot = { xmin:-6.5, xmax:6.5, ymin:-3.1, ymax:3.2, indep:'X', type:'FUNCTION' };
+    this.pict = new Uint8Array(131 * 64); this.lr = { a:0, b:0 };
+    ENV.m = this; ENV.angle = 'RAD'; ENV.base = 'DEC'; ENV.ws = 64; ENV.numeric = false;
   }
-  // Update status bar RAD/DEG label
-  var stats = document.querySelectorAll('.stat');
-  stats[0].textContent = degMode ? 'DEG' : 'RAD';
-  toast(degMode ? 'DEGREES MODE' : 'RADIANS MODE', 'info');
-}
-
-// ── LC resonance ───────────────────────────────────────
-function calcLC() {
-  if (buf !== '') pushBuf();
-  if (!need(2)) return;
-  var C=stk[stk.length-1], L=stk[stk.length-2];
-  if (L<=0||C<=0) { showEq('LC RESONANCE','f = 1/(2π√(LC))','<b>Error:</b> L and C must be &gt; 0',null); return; }
-  stk.pop(); stk.pop(); render();
-  showEq('LC RESONANCE FREQUENCY','f = 1 / (2π × √(L × C))',
-    'Level 2 (L): <b>'+fmt(L)+' H</b><br>Level 1 (C): <b>'+fmt(C)+' F</b>',
-    1/(2*Math.PI*Math.sqrt(L*C)));
-}
-
-// ── Keyboard support ───────────────────────────────────
-document.addEventListener('keydown', function(e) {
-  if (document.getElementById('varpanel').className) return;
-  if (document.getElementById('eqmod').className) {
-    if (e.key==='Enter'||e.key==='Escape') closeEq(); return;
+  get angle(){ return ENV.angle; } set angle(v){ ENV.angle = v; }
+  get base(){ return ENV.base; } set base(v){ ENV.base = v; }
+  get ws(){ return ENV.ws; } set ws(v){ ENV.ws = v; }
+  fctx(){ return { mode:this.fmt.mode, n:this.fmt.n, angle:ENV.angle, coord:this.coord, base:ENV.base }; }
+  pctx(){ return { angle:ENV.angle, base:ENV.base, ws:ENV.ws }; }
+  fmtO(o){ return fmtObj(o, this.fctx()); }
+  fmtFull(o){ return fmtObj(o, { mode:'STD', n:12, angle:ENV.angle, coord:'RECT', base:ENV.base }); }
+  flag(n){ return this.flags.has(n); }
+  // stack
+  push(o){ this.stack.push(o); }
+  pop(){ if (!this.stack.length) fail(E.tfa); const o = this.stack.pop(); this.popLog.unshift(o); return o; }
+  popN(n){ if (this.stack.length < n) fail(E.tfa); const r = this.stack.splice(this.stack.length - n, n); this.popLog.unshift(...r); return r; }
+  peek(k){ k = k || 1; if (this.stack.length < k) fail(E.tfa); return this.stack[this.stack.length - k]; }
+  snapshot(){ this.undoSt = this.stack.slice(); }
+  // directories & variables
+  path(){ const p = []; let d = this.cur; while (d) { p.unshift(d.name); d = d.parent; } return p; }
+  lookup(nm){
+    for (let k = this.env.length - 1; k >= 0; k--) if (this.env[k].has(nm)) return this.env[k].get(nm);
+    for (let d = this.cur; d; d = d.parent) if (d.vars.has(nm)) return d.vars.get(nm);
+    return undefined;
   }
-  var k = e.key;
-  if (k>='0'&&k<='9') pd(k);
-  else if (k==='.') pd('.');
-  else if (k==='Enter') pk('enter');
-  else if (k==='Backspace') pk('bksp');
-  else if (k==='+') pk('add');
-  else if (k==='-') pk('sub');
-  else if (k==='*') pk('mul');
-  else if (k==='/') pk('div');
-  else if (k.toLowerCase()==='e') pk('eex');
-  else if (k==='n') pk('chs');
-  else if (k==='s') pk('swap');
-  else if (k==='d') pk('drop');
-  else return;
-  e.preventDefault();
+  store(nm, o){
+    if (CMD[nm] || CMDG[nm] || KW.has(nm)) fail('Invalid Name');
+    for (let k = this.env.length - 1; k >= 0; k--) if (this.env[k].has(nm)) { this.env[k].set(nm, o); return; }
+    this.cur.vars.set(nm, o);
+  }
+  nameOf(o){ if (o.t === 'name') return o.v; fail(E.bat); }
+  // ---- execution ----
+  code(prog){ return compile(prog.v); }
+  *runCode(code){ for (const ins of code) yield* this.step(ins); }
+  tick(){ if ((++this.steps & 2047) === 0 && Date.now() > this.deadline) fail('Timeout'); }
+  *step(ins){
+    this.tick();
+    switch (ins.k) {
+      case 'obj': { const o = ins.o; if (o.t === 'name' && !o.q) yield* this.evalName(o.v); else this.push(o); break; }
+      case 'IF': { yield* this.runCode(ins.c); if (truthy(this.pop())) yield* this.runCode(ins.t); else if (ins.e) yield* this.runCode(ins.e); break; }
+      case 'CASE': {
+        let done = false;
+        for (const c of ins.cl) { yield* this.runCode(c.c); if (truthy(this.pop())) { yield* this.runCode(c.t); done = true; break; } }
+        if (!done && ins.d) yield* this.runCode(ins.d); break;
+      }
+      case 'START': case 'FOR': {
+        const [s, e] = this.popN(2); if (s.t !== 'real' || e.t !== 'real') fail(E.bat);
+        let c = s.v; const fr = ins.k === 'FOR' ? new Map() : null; if (fr) this.env.push(fr);
+        try {
+          for (;;) {
+            if (fr) fr.set(ins.v, R(c));
+            yield* this.runCode(ins.b);
+            let inc = 1; if (ins.step) { const o = this.pop(); if (o.t !== 'real') fail(E.bat); inc = o.v; }
+            if (fr && fr.has(ins.v)) { const cv = fr.get(ins.v); if (cv.t === 'real') c = cv.v; }
+            c += inc; if (inc >= 0 ? c > e.v : c < e.v) break;
+          }
+        } finally { if (fr) this.env.pop(); }
+        break;
+      }
+      case 'DO': { do { yield* this.runCode(ins.b); yield* this.runCode(ins.c); } while (!truthy(this.pop())); break; }
+      case 'WHILE': { for (;;) { yield* this.runCode(ins.c); if (!truthy(this.pop())) break; yield* this.runCode(ins.b); } break; }
+      case 'IFERR': {
+        const depth = this.env.length; let caught = false;
+        try { yield* this.runCode(ins.b); }
+        catch (e) { if (!e.rpl) throw e; this.env.length = depth; this.errm = e.message; this.errn = ERRN[e.message] || 0x70000; caught = true; }
+        if (caught) yield* this.runCode(ins.t); else if (ins.e) yield* this.runCode(ins.e);
+        break;
+      }
+      case 'LOCAL': {
+        const vals = this.popN(ins.names.length); const fr = new Map(); ins.names.forEach((n, i) => fr.set(n, vals[i])); this.env.push(fr);
+        try { if (ins.b) yield* this.runCode(ins.b); else this.push(this.evalAlg(ins.alg)); } finally { this.env.pop(); }
+        break;
+      }
+    }
+  }
+  *evalName(nm){
+    const c = CMD[nm];
+    if (c) { c(this); if (this.pend) { const p = this.pend; this.pend = null; yield p; } return; }
+    const g = CMDG[nm]; if (g) { yield* g(this); return; }
+    const v = this.lookup(nm);
+    if (v === undefined) { this.push(N(nm, true)); return; }
+    yield* this.evalObj(v);
+  }
+  *evalObj(o){
+    switch (o.t) {
+      case 'prog': yield* this.runCode(this.code(o)); break;
+      case 'list': yield* this.runCode(compile(o.v)); break;
+      case 'name': yield* this.evalName(o.v); break;
+      case 'alg': this.push(this.evalAlg(o)); break;
+      case 'dir': this.cur = o; break;
+      case 'tag': yield* this.evalObj(o.o); break;
+      default: this.push(o);
+    }
+  }
+  evalSync(o){
+    const g = this.evalObj(o); const r = g.next(); if (!r.done) fail('Interrupted');
+  }
+  evalAlg(o, numeric){
+    const old = ENV.numeric; ENV.numeric = old || !!numeric || this.flag(-3);
+    try { return this.evalNode(o.t === 'alg' ? o.e : o); } finally { ENV.numeric = old; }
+  }
+  evalNode(n){
+    if (n.f === undefined) {
+      if (n.t === 'name') {
+        const v = this.lookup(n.v);
+        if (v !== undefined && v.t !== 'prog' && v.t !== 'dir') { if (v.t === 'alg') return this.evalNode(v.e); if (v.t === 'name') return v.v === n.v ? n : this.evalNode(v); return v; }
+        if (ENV.numeric || this.flag(-2)) { const c = CONST[n.v]; if (c) return c; }
+      }
+      return n;
+    }
+    const f = n.f;
+    if (f === 'IFTE') { const c = this.evalNode(n.a[0]); if (isSym(c)) return sym('IFTE', [c, n.a[1], n.a[2]]); return this.evalNode(truthy(c) ? n.a[1] : n.a[2]); }
+    if (f === 'Σ' && n.a.length === 3 && n.a[0].f === '=') {
+      const idx = n.a[0].a[0].v, lo = this.evalNode(n.a[0].a[1]), hi = this.evalNode(n.a[1]);
+      if (lo.t !== 'real' || hi.t !== 'real') return sym('Σ', [n.a[0], hi, n.a[2]]);
+      let s = R(0); const fr = new Map(); this.env.push(fr);
+      try { for (let k = lo.v; k <= hi.v; k++) { fr.set(idx, R(k)); s = add(s, this.evalNode(n.a[2])); } } finally { this.env.pop(); }
+      return s;
+    }
+    if (f === '∫' && n.a.length === 4) {
+      const lo = this.evalNode(n.a[0]), hi = this.evalNode(n.a[1]);
+      if (lo.t === 'real' && hi.t === 'real') return R(this.integrate(n.a[2], n.a[3].v, lo.v, hi.v));
+      return sym('∫', n.a);
+    }
+    if (f === '∂' && n.a.length === 2) return this.derive(this.evalNode(n.a[0]), n.a[1].v);
+    const args = n.a.map(x => this.evalNode(x));
+    return this.applyFn(f, args);
+  }
+  applyFn(f, args){
+    if (FN[f]) return FN[f](args);
+    const v = this.lookup(f);
+    if (v && v.t === 'prog' && !args.some(isSym)) { const sl = this.stack.length; args.forEach(a => this.push(a)); this.evalSync(v); if (this.stack.length < sl + 1) fail(E.tfa); return this.pop(); }
+    return sym(f, args);
+  }
+  toNum(o){
+    if (o.t === 'list') return L(o.v.map(x => this.toNum(x)));
+    if (o.t === 'name' || o.t === 'alg') { const r = this.evalAlg(o, true); return r; }
+    return o;
+  }
+  // numeric helpers
+  fAt(eq, v, x){
+    const fr = new Map([[v, R(x)]]); this.env.push(fr);
+    try {
+      let r;
+      if (eq.t === 'prog') { this.evalSync(eq); r = this.pop(); }
+      else { r = this.evalAlg(eq, true); }
+      if (r.t === 'alg' && r.e.f === '=') r = this.evalNode(sub(this.evalNode(r.e.a[0]), this.evalNode(r.e.a[1])));
+      if (r.t !== 'real') fail(E.bat); return r.v;
+    } finally { this.env.pop(); }
+  }
+  eqObj(eq){ if (eq.t === 'name') { const v = this.lookup(eq.v); if (v === undefined) fail(E.und); return v; } return eq; }
+  fnOf(eq, v){
+    eq = this.eqObj(eq); let fe = eq;
+    if (eq.t === 'alg' && eq.e.f === '=') fe = A({ f:'-', a:[eq.e.a[0], eq.e.a[1]] });
+    return x => this.fAt(fe, v, x);
+  }
+  integrate(expr, v, a, b){
+    const f = this.fnOf(A(toNode(expr)), v); const sgn = a > b ? -1 : 1; if (a > b) [a, b] = [b, a];
+    let n = 0;
+    const rec = (lo, hi, tol, d) => {
+      const [k, e] = gk15(f, lo, hi); n++;
+      if (e <= tol * Math.max(1, Math.abs(k)) || d > 18 || n > 4000) return k;
+      const m = (lo + hi) / 2; return rec(lo, m, tol, d + 1) + rec(m, hi, tol, d + 1);
+    };
+    return nz(sgn * rec(a, b, 1e-12, 0));
+  }
+  root(eq, v, x0){
+    const f = this.fnOf(eq, v); let a = x0, fa = f(a);
+    if (fa === 0) return a;
+    let b = a + (Math.abs(a) > 1e-3 ? a * 1e-3 : 1e-3), fb = f(b);
+    for (let i = 0; i < 100; i++) {
+      if (fb === fa) break; const c = b - fb * (b - a) / (fb - fa);
+      a = b; fa = fb; b = c; fb = f(b);
+      if (!isFinite(b)) break;
+      if (fb === 0 || Math.abs(b - a) <= 1e-14 * Math.max(1, Math.abs(b))) { if (Math.abs(fb) < 1e-6 || Math.abs(b - a) < 1e-12) return nz(b); }
+    }
+    // bracket search
+    let lo = null, hi = null;
+    for (let s = 1e-3; s < 1e9 && lo === null; s *= 2) {
+      for (const sg of [-1, 1]) { const x1 = x0 + sg * s, x2 = x0 + sg * s * 2; let y1, y2; try { y1 = f(x1); y2 = f(x2); } catch (e) { continue; }
+        if (isFinite(y1) && isFinite(y2) && y1 * y2 <= 0) { lo = x1; hi = x2; break; } }
+      if (lo === null) { try { const y0 = f(x0), y1 = f(x0 + s); if (y0 * y1 <= 0) { lo = x0; hi = x0 + s; } } catch (e) {} }
+    }
+    if (lo === null) fail('Bad Guess(es)');
+    let flo = f(lo);
+    for (let i = 0; i < 200; i++) { const m = (lo + hi) / 2, fm = f(m); if (fm === 0) return nz(m); if (flo * fm < 0) hi = m; else { lo = m; flo = fm; } if (Math.abs(hi - lo) < 1e-15 * Math.max(1, Math.abs(m))) break; }
+    return nz((lo + hi) / 2);
+  }
+  derive(o, v){
+    const d = deriv(toNode(o), v); return d.f === undefined ? d : A(d);
+  }
+  // top-level run
+  start(objs){
+    if (!this.halted) this.env = [];
+    if (this.popLog.length) this.popLogKeep = this.popLog; this.popLog = []; const g = this.topGen(objs); return this.advance(g);
+  }
+  *topGen(objs){ yield* this.runCode(compile(objs)); }
+  advance(g){
+    this.deadline = Date.now() + 8000; const depth = this.env.length;
+    try {
+      const r = g.next();
+      if (r.done) { this.halted = null; this.haltReq = null; return { done:true }; }
+      this.halted = g; this.haltReq = r.value; return { halt:true, req:r.value };
+    } catch (e) { this.halted = null; this.haltReq = null; this.env.length = Math.min(depth, this.env.length); if (e.rpl) { this.errm = e.message; this.errn = ERRN[e.message] || 0x70000; } throw e; }
+  }
+  resume(vals){ if (!this.halted) return { done:true }; (vals || []).forEach(v => this.push(v)); return this.advance(this.halted); }
+  kill(){ this.halted = null; this.haltReq = null; this.env = []; }
+  exec(text){ return this.start(parseRPL(text, this.pctx())); }
+  topText(){ return this.stack.length ? this.fmtFull(this.stack[this.stack.length - 1]) : ''; }
+}
+
+// ---- symbolic helpers ----
+const isNumN = n => n.t === 'real';
+const isZ = n => n.t === 'real' && n.v === 0, isOne = n => n.t === 'real' && n.v === 1;
+const mk = (f, ...a) => ({ f, a });
+function sAdd(a, b){ if (isZ(a)) return b; if (isZ(b)) return a; if (isNumN(a) && isNumN(b)) return R(nz(a.v + b.v)); return mk('+', a, b); }
+function sNeg(a){ if (isNumN(a)) return R(-a.v); if (a.f === 'NEG') return a.a[0]; return mk('NEG', a); }
+function sSub(a, b){ if (isZ(b)) return a; if (isZ(a)) return sNeg(b); if (isNumN(a) && isNumN(b)) return R(nz(a.v - b.v)); return mk('-', a, b); }
+function sMul(a, b){
+  if (isZ(a) || isZ(b)) return R(0); if (isOne(a)) return b; if (isOne(b)) return a;
+  if (isNumN(a) && isNumN(b)) return R(nz(a.v * b.v)); if (isNumN(b)) return mk('*', b, a); return mk('*', a, b);
+}
+function sDiv(a, b){ if (isZ(a)) return R(0); if (isOne(b)) return a; if (isNumN(a) && isNumN(b) && b.v !== 0) return R(nz(a.v / b.v)); return mk('/', a, b); }
+function sPow(a, b){ if (isOne(b)) return a; if (isZ(b)) return R(1); if (isNumN(a) && isNumN(b) && (a.v > 0 || Number.isInteger(b.v))) return R(nz(Math.pow(a.v, b.v))); return mk('^', a, b); }
+function hasVar(n, v){ if (n.f === undefined) return n.t === 'name' && n.v === v; return n.a.some(x => hasVar(x, v)); }
+function simp(n){
+  if (n.f === undefined) return n; const a = n.a.map(simp);
+  switch (n.f) { case '+': return sAdd(a[0], a[1]); case '-': return sSub(a[0], a[1]); case '*': return sMul(a[0], a[1]); case '/': return sDiv(a[0], a[1]); case '^': return sPow(a[0], a[1]); case 'NEG': return sNeg(a[0]); }
+  return { f:n.f, a };
+}
+function deriv(n, v){
+  if (n.f === undefined) return n.t === 'name' && n.v === v ? R(1) : R(0);
+  const a = n.a, x = a[0], dx = () => deriv(x, v), call = (f, y) => mk(f, y);
+  switch (n.f) {
+    case '+': return sAdd(deriv(a[0], v), deriv(a[1], v));
+    case '-': return sSub(deriv(a[0], v), deriv(a[1], v));
+    case 'NEG': return sNeg(dx());
+    case '*': return sAdd(sMul(deriv(a[0], v), a[1]), sMul(a[0], deriv(a[1], v)));
+    case '/': return sDiv(sSub(sMul(deriv(a[0], v), a[1]), sMul(a[0], deriv(a[1], v))), sPow(a[1], R(2)));
+    case '^':
+      if (!hasVar(a[1], v)) return sMul(sMul(a[1], sPow(a[0], sSub(a[1], R(1)))), deriv(a[0], v));
+      return sMul(n, sAdd(sMul(deriv(a[1], v), call('LN', a[0])), sDiv(sMul(a[1], deriv(a[0], v)), a[0])));
+    case 'SIN': return sMul(call('COS', x), dx());
+    case 'COS': return sNeg(sMul(call('SIN', x), dx()));
+    case 'TAN': return sDiv(dx(), sPow(call('COS', x), R(2)));
+    case 'EXP': return sMul(n, dx());
+    case 'LN': return sDiv(dx(), x);
+    case 'LOG': return sDiv(dx(), sMul(x, R(2.30258509299)));
+    case '√': return sDiv(dx(), sMul(R(2), n));
+    case 'SQ': return sMul(sMul(R(2), x), dx());
+    case 'INV': return sNeg(sDiv(dx(), sPow(x, R(2))));
+    case 'ABS': return sMul(call('SIGN', x), dx());
+    case 'ASIN': return sDiv(dx(), call('√', sSub(R(1), sPow(x, R(2)))));
+    case 'ACOS': return sNeg(sDiv(dx(), call('√', sSub(R(1), sPow(x, R(2))))));
+    case 'ATAN': return sDiv(dx(), sAdd(R(1), sPow(x, R(2))));
+    case 'SINH': return sMul(call('COSH', x), dx());
+    case 'COSH': return sMul(call('SINH', x), dx());
+    case 'TANH': return sDiv(dx(), sPow(call('COSH', x), R(2)));
+  }
+  fail(E.bat);
+}
+function gk15(f, a, b){
+  const xgk = [0.991455371120813, 0.949107912342759, 0.864864423359769, 0.741531185599394, 0.586087235467691, 0.405845151377397, 0.207784955007898, 0];
+  const wgk = [0.022935322010529, 0.063092092629979, 0.104790010322250, 0.140653259715525, 0.169004726639267, 0.190350578064785, 0.204432940075298, 0.209482141084728];
+  const wg = [0.129484966168870, 0.279705391489277, 0.381830050505119, 0.417959183673469];
+  const c = (a + b) / 2, h = (b - a) / 2, fc = f(c); let k = wgk[7] * fc, g = wg[3] * fc;
+  for (let j = 0; j < 7; j++) { const dx = h * xgk[j], f1 = f(c - dx), f2 = f(c + dx); k += wgk[j] * (f1 + f2); if (j % 2 === 1) g += wg[(j - 1) / 2] * (f1 + f2); }
+  return [k * h, Math.abs((k - g) * h)];
+}
+
+// ===== commands =====
+const d = (name, fn) => { CMD[name] = fn; };
+const dg = (name, fn) => { CMDG[name] = fn; };
+for (const name of Object.keys(FN)) if (FN[name]) d(name, m => { const a = m.popN(AR[name]); m.push(FN[name](a)); });
+d('π', m => m.push(m.flag(-2) || m.flag(-3) ? R(PI12) : N('π', true)));
+d('MAXR', m => m.push(R(1.79769313486e308))); d('MINR', m => m.push(R(2.2250738585e-308)));
+d('RAND', m => m.push(R(nz(Math.random())))); d('RDZ', m => m.pop());
+const numCmd = m => { const o = m.pop(); if (o.t === 'str') { m.push(R(o.v.length ? o.v.codePointAt(0) : 0)); } else m.push(m.toNum(o)); };
+d('→NUM', m => m.push(m.toNum(m.pop()))); d('NUM', numCmd);
+// stack
+d('DUP', m => m.push(m.peek())); d('DROP', m => { m.pop(); }); d('SWAP', m => { const [a, b] = m.popN(2); m.push(b); m.push(a); });
+d('OVER', m => m.push(m.peek(2))); d('ROT', m => { const [a, b, c] = m.popN(3); m.push(b); m.push(c); m.push(a); });
+d('DUP2', m => { const [a, b] = [m.peek(2), m.peek(1)]; m.push(a); m.push(b); }); d('DROP2', m => { m.popN(2); });
+d('DEPTH', m => m.push(R(m.stack.length))); d('CLEAR', m => { m.stack.length = 0; });
+const cnt = m => { const o = m.pop(); if (o.t !== 'real' || o.v < 0 || !Number.isInteger(o.v)) fail(E.bav); return o.v; };
+d('ROLL', m => { const n = cnt(m); if (m.stack.length < n) fail(E.tfa); if (n > 0) { const x = m.stack.splice(m.stack.length - n, 1)[0]; m.push(x); } });
+d('ROLLD', m => { const n = cnt(m); if (m.stack.length < n) fail(E.tfa); if (n > 0) { const x = m.stack.pop(); m.stack.splice(m.stack.length - n + 1, 0, x); } });
+d('PICK', m => { const n = cnt(m); if (n < 1 || m.stack.length < n) fail(E.tfa); m.push(m.peek(n)); });
+d('DUPN', m => { const n = cnt(m); if (m.stack.length < n) fail(E.tfa); m.stack.slice(m.stack.length - n).forEach(x => m.push(x)); });
+d('DROPN', m => { const n = cnt(m); m.popN(n); });
+d('LASTARG', m => { m.popLogKeep.forEach(x => m.push(x)); });
+d('UNDO', m => { if (m.undoSt) { m.stack = m.undoSt.slice(); } });
+d('NIP', m => { const [a, b] = m.popN(2); m.push(b); });
+// variables
+d('STO', m => { const [o, n] = m.popN(2); if (n.t !== 'name') fail(E.bat); if (o.t === 'dir') fail('Directory Not Allowed'); m.store(n.v, o); });
+d('RCL', m => { const n = m.pop(); if (n.t !== 'name') fail(E.bat); const v = m.lookup(n.v); if (v === undefined) fail('Undefined Name'); m.push(v); });
+d('PURGE', m => { const n = m.pop(); const del = x => { if (x.t !== 'name') fail(E.bat); for (let k = m.env.length - 1; k >= 0; k--) if (m.env[k].has(x.v)) return; m.cur.vars.delete(x.v); }; if (n.t === 'list') n.v.forEach(del); else del(n); });
+d('CRDIR', m => { const n = m.pop(); if (n.t !== 'name') fail(E.bat); if (m.cur.vars.has(n.v)) fail('Directory Not Allowed'); m.cur.vars.set(n.v, { t:'dir', name:n.v, vars:new Map(), parent:m.cur }); });
+d('UPDIR', m => { if (m.cur.parent) m.cur = m.cur.parent; }); d('HOME', m => { m.cur = m.home; });
+d('PATH', m => m.push(L(m.path().map(x => N(x, true)))));
+d('VARS', m => m.push(L([...m.cur.vars.keys()].reverse().map(x => N(x, true)))));
+d('CLVAR', m => { m.cur.vars.clear(); });
+d('PGDIR', m => { const n = m.pop(); m.cur.vars.delete(n.v); });
+d('MEM', m => m.push(R(250000 - m.stack.length * 20))); d('BYTES', m => { const o = m.pop(); m.push(R(m.fmtFull(o).length + 10)); m.push(R(0)); });
+const stoOp = (name, f) => d(name, m => { const [x, n] = m.popN(2); if (n.t !== 'name') fail(E.bat); const v = m.lookup(n.v); if (v === undefined) fail('Undefined Name'); m.store(n.v, f(v, x)); });
+stoOp('STO+', (v, x) => FN['+']([v, x])); stoOp('STO-', (v, x) => FN['-']([v, x])); stoOp('STO*', (v, x) => FN['*']([v, x])); stoOp('STO/', (v, x) => FN['/']([v, x]));
+d('INCR', m => { const n = m.pop(); const v = m.lookup(n.v); if (!v) fail('Undefined Name'); const r = FN['+']([v, R(1)]); m.store(n.v, r); m.push(r); });
+d('DECR', m => { const n = m.pop(); const v = m.lookup(n.v); if (!v) fail('Undefined Name'); const r = FN['-']([v, R(1)]); m.store(n.v, r); m.push(r); });
+d('SNEG', m => { const n = m.pop(); m.store(n.v, FN.NEG([m.lookup(n.v)])); }); d('SINV', m => { const n = m.pop(); m.store(n.v, FN.INV([m.lookup(n.v)])); });
+d('SCONJ', m => { const n = m.pop(); m.store(n.v, FN.CONJ([m.lookup(n.v)])); });
+d('ORDER', m => { const l = m.pop(); const names = l.v.map(x => x.v); const old = m.cur.vars; const nv = new Map(); names.slice().reverse().forEach(k => { if (old.has(k)) nv.set(k, old.get(k)); }); old.forEach((v, k) => { if (!nv.has(k)) nv.set(k, v); }); m.cur.vars = nv; });
+// flags
+const fl = m => { const o = m.pop(); if (o.t !== 'real') fail(E.bat); return o.v; };
+d('SF', m => { m.flags.add(fl(m)); }); d('CF', m => { m.flags.delete(fl(m)); });
+d('FS?', m => m.push(R(m.flags.has(fl(m)) ? 1 : 0))); d('FC?', m => m.push(R(m.flags.has(fl(m)) ? 0 : 1)));
+d('FS?C', m => { const n = fl(m); m.push(R(m.flags.has(n) ? 1 : 0)); m.flags.delete(n); }); d('FC?C', m => { const n = fl(m); m.push(R(m.flags.has(n) ? 0 : 1)); m.flags.delete(n); });
+// modes
+d('STD', m => { m.fmt = { mode:'STD', n:12 }; });
+for (const k of ['FIX', 'SCI', 'ENG']) d(k, m => { const n = fl(m); if (n < 0 || n > 11) fail(E.bav); m.fmt = { mode:k, n }; });
+d('RAD', m => { m.angle = 'RAD'; }); d('DEG', m => { m.angle = 'DEG'; }); d('GRAD', m => { m.angle = 'GRAD'; });
+d('RECT', m => { m.coord = 'RECT'; }); d('POLAR', m => { m.coord = 'POLAR'; }); d('SPHERE', m => { m.coord = 'POLAR'; });
+d('HEX', m => { m.base = 'HEX'; }); d('DEC', m => { m.base = 'DEC'; }); d('OCT', m => { m.base = 'OCT'; }); d('BIN', m => { m.base = 'BIN'; });
+d('STWS', m => { const n = fl(m); if (n < 1 || n > 64) fail(E.bav); m.ws = n; }); d('RCWS', m => m.push(R(m.ws)));
+d('B→R', m => { const o = m.pop(); if (o.t !== 'bin') fail(E.bat); m.push(R(Number(o.v))); });
+d('R→B', m => { const o = m.pop(); if (o.t !== 'real') fail(E.bat); m.push(B(BigInt.asUintN(m.ws, BigInt(Math.trunc(Math.abs(o.v)))))); });
+const shf = (name, f) => d(name, m => { const o = m.pop(); if (o.t !== 'bin') fail(E.bat); const w = BigInt(m.ws), mk_ = (1n << w) - 1n; m.push(B(BigInt.asUintN(m.ws, f(o.v, w, mk_)))); });
+shf('SL', (v) => v << 1n); shf('SR', (v) => v >> 1n); shf('SLB', (v) => v << 8n); shf('SRB', (v) => v >> 8n);
+shf('ASR', (v, w) => (v >> 1n) | (v & (1n << (w - 1n)))); shf('RL', (v, w) => (v << 1n) | (v >> (w - 1n))); shf('RR', (v, w) => (v >> 1n) | ((v & 1n) << (w - 1n)));
+shf('RLB', (v, w) => (v << 8n) | (v >> (w - 8n))); shf('RRB', (v, w) => (v >> 8n) | ((v & 255n) << (w - 8n)));
+// control / errors
+d('ERRM', m => m.push(S(m.errm))); d('ERRN', m => m.push(B(BigInt(m.errn)))); d('ERR0', m => { m.errm = ''; m.errn = 0; });
+d('DOERR', m => { const o = m.pop(); fail(o.t === 'str' ? o.v : 'Error ' + (o.t === 'real' ? o.v : '')); });
+dg('EVAL', function* (m) { const o = m.pop(); yield* m.evalObj(o); });
+dg('IFT', function* (m) { const [t, o] = m.popN(2); if (truthy(t)) yield* m.evalObj(o); });
+dg('IFTE', function* (m) { const [t, a, b] = m.popN(3); yield* m.evalObj(truthy(t) ? a : b); });
+dg('HALT', function* (m) { yield { type:'halt' }; });
+d('KILL', m => { m.halted = null; fail('Interrupted'); });
+dg('PROMPT', function* (m) { const o = m.pop(); yield { type:'halt', prompt:o.t === 'str' ? o.v : m.fmtFull(o) }; });
+dg('INPUT', function* (m) { const [p, init] = m.popN(2); yield { type:'input', prompt:p.t === 'str' ? p.v : m.fmtFull(p), init:init.t === 'str' ? init.v : '' }; });
+dg('WAIT', function* (m) { const o = m.pop(); if (o.t !== 'real') fail(E.bat); if (o.v < 0) { yield { type:'key' }; } else yield { type:'wait', secs:o.v }; });
+dg('MSGBOX', function* (m) { const o = m.pop(); yield { type:'msgbox', text:o.t === 'str' ? o.v : m.fmtFull(o) }; });
+d('KEY', m => { if (m.keyQ.length) { m.push(R(m.keyQ.shift())); m.push(R(1)); } else m.push(R(0)); });
+d('BEEP', m => { const [f, t] = m.popN(2); m.beeps.push([f.v, t.v]); });
+d('DISP', m => { const [o, n] = m.popN(2); if (!m.disp) m.disp = []; m.disp[Math.max(0, n.v - 1)] = o.t === 'str' ? o.v : m.fmtFull(o); });
+d('CLLCD', m => { m.disp = []; }); d('FREEZE', m => { m.freeze = true; });
+d('TYPE', m => { const o = m.pop(); m.push(R({ real:0, cplx:1, str:2, vec:3, mat:3, list:5, name:o.q === false && false ? 7 : 6, prog:8, alg:9, bin:10, tag:12, unit:13, dir:15 }[o.t])); });
+d('→STR', m => m.push(S(m.fmtFull(m.pop()))));
+d('STR→', m => { const o = m.pop(); if (o.t !== 'str') fail(E.bat); const g = m.runCode(compile(parseRPL(o.v, m.pctx()))); const r = g.next(); if (!r.done) fail('Interrupted'); });
+d('→TAG', m => { const [o, t] = m.popN(2); m.push(TG(t.t === 'str' ? t.v : t.v, o)); }); d('DTAG', m => { const o = m.pop(); m.push(o.t === 'tag' ? o.o : o); });
+d('→UNIT', m => { const [v, u] = m.popN(2); if (v.t !== 'real' || u.t !== 'unit') fail(E.bat); m.push(U(v.v, u.u)); });
+d('UVAL', m => { const o = m.pop(); if (o.t !== 'unit') fail(E.bat); m.push(R(o.v)); });
+d('UBASE', m => { const o = m.pop(); if (o.t !== 'unit') fail(E.bat); m.push(ubase(o)); });
+d('CONVERT', m => { const [a, b] = m.popN(2); m.push(convertUnit(a, b)); });
+d('CHR', m => { const o = m.pop(); if (o.t !== 'real') fail(E.bat); m.push(S(String.fromCodePoint(o.v))); });
+// objects, lists, arrays
+d('OBJ→', m => {
+  const o = m.pop();
+  switch (o.t) {
+    case 'list': o.v.forEach(x => m.push(x)); m.push(R(o.v.length)); break;
+    case 'vec': o.v.forEach(x => m.push(R(x))); m.push(L([R(o.v.length)])); break;
+    case 'mat': o.v.forEach(r => r.forEach(x => m.push(R(x)))); m.push(L([R(o.v.length), R(o.v[0].length)])); break;
+    case 'cplx': m.push(R(o.re)); m.push(R(o.im)); break;
+    case 'tag': m.push(o.o); m.push(S(o.tag)); break;
+    case 'unit': m.push(R(o.v)); m.push(U(1, o.u)); break;
+    case 'str': { const g = m.runCode(compile(parseRPL(o.v, m.pctx()))); const r = g.next(); break; }
+    case 'alg': { const e = o.e; if (e.f === undefined) m.push(e); else { e.a.forEach(x => m.push(x.f === undefined ? x : A(x))); m.push(R(e.a.length)); } break; }
+    case 'prog': o.v.forEach(x => m.push(x)); m.push(R(o.v.length)); break;
+    default: fail(E.bat);
+  }
 });
+d('→LIST', m => { const n = cnt(m); m.push(L(m.popN(n))); });
+d('→ARRY', m => {
+  const s = m.pop();
+  if (s.t === 'real') { const els = m.popN(s.v); if (els.some(x => x.t !== 'real')) fail(E.bat); m.push(V(els.map(x => x.v))); }
+  else if (s.t === 'list' && s.v.length === 2) { const r = s.v[0].v, c = s.v[1].v; const els = m.popN(r * c).map(x => x.v); m.push(M(Array.from({ length:r }, (_, i) => els.slice(i * c, (i + 1) * c)))); }
+  else fail(E.bat);
+});
+d('ARRY→', m => { const o = m.pop(); if (o.t === 'vec') { o.v.forEach(x => m.push(R(x))); m.push(L([R(o.v.length)])); } else if (o.t === 'mat') { o.v.forEach(r => r.forEach(x => m.push(R(x)))); m.push(L([R(o.v.length), R(o.v[0].length)])); } else fail(E.bat); });
+d('→V2', m => { const [x, y] = m.popN(2); m.push(V([x.v, y.v])); }); d('→V3', m => { const [x, y, z] = m.popN(3); m.push(V([x.v, y.v, z.v])); });
+d('V→', m => { const o = m.pop(); if (o.t !== 'vec') fail(E.bat); o.v.forEach(x => m.push(R(x))); });
+d('SIZE', m => { const o = m.pop(); m.push(o.t === 'str' ? R(o.v.length) : o.t === 'list' ? R(o.v.length) : o.t === 'vec' ? L([R(o.v.length)]) : o.t === 'mat' ? L([R(o.v.length), R(o.v[0].length)]) : o.t === 'prog' ? R(o.v.length) : fail(E.bat)); });
+d('HEAD', m => { const o = m.pop(); if (o.t === 'list') { if (!o.v.length) fail(E.bav); m.push(o.v[0]); } else if (o.t === 'str') { if (!o.v.length) fail(E.bav); m.push(S(o.v[0])); } else fail(E.bat); });
+d('TAIL', m => { const o = m.pop(); if (o.t === 'list') { if (!o.v.length) fail(E.bav); m.push(L(o.v.slice(1))); } else if (o.t === 'str') { if (!o.v.length) fail(E.bav); m.push(S(o.v.slice(1))); } else fail(E.bat); });
+function idxOf(o, ix){
+  if (o.t === 'list') { if (ix.t !== 'real') fail(E.bat); const i = ix.v - 1; if (i < 0 || i >= o.v.length || !Number.isInteger(i)) fail(E.bav); return { i }; }
+  if (o.t === 'vec') { if (ix.t === 'list') ix = ix.v[0]; const i = ix.v - 1; if (i < 0 || i >= o.v.length) fail(E.bav); return { i }; }
+  if (o.t === 'mat') { if (ix.t !== 'list' || ix.v.length !== 2) fail(E.bat); const i = ix.v[0].v - 1, j = ix.v[1].v - 1; if (i < 0 || j < 0 || i >= o.v.length || j >= o.v[0].length) fail(E.bav); return { i, j }; }
+  fail(E.bat);
+}
+const getEl = (o, p) => o.t === 'list' ? o.v[p.i] : o.t === 'vec' ? R(o.v[p.i]) : R(o.v[p.i][p.j]);
+function putEl(o, p, x){
+  if (o.t === 'list') { const v = o.v.slice(); v[p.i] = x; return L(v); }
+  if (x.t !== 'real') fail(E.bat);
+  if (o.t === 'vec') { const v = o.v.slice(); v[p.i] = x.v; return V(v); }
+  const v = o.v.map(r => r.slice()); v[p.i][p.j] = x.v; return M(v);
+}
+d('GET', m => { const [o, ix] = m.popN(2); m.push(getEl(o, idxOf(o, ix))); });
+d('PUT', m => { const [o, ix, x] = m.popN(3); m.push(putEl(o, idxOf(o, ix), x)); });
+function nextIdx(o, ix){ if (o.t === 'mat') { const r = ix.v[0].v, c = ix.v[1].v; return c < o.v[0].length ? L([R(r), R(c + 1)]) : r < o.v.length ? L([R(r + 1), R(1)]) : L([R(1), R(1)]); } const n = (o.t === 'list' ? o.v.length : o.v.length); const v = ix.t === 'list' ? ix.v[0].v : ix.v; return R(v < n ? v + 1 : 1); }
+d('GETI', m => { const [o, ix] = m.popN(2); const e = getEl(o, idxOf(o, ix)); m.push(o); m.push(nextIdx(o, ix)); m.push(e); });
+d('PUTI', m => { const [o, ix, x] = m.popN(3); const r = putEl(o, idxOf(o, ix), x); m.push(r); m.push(nextIdx(o, ix)); });
+d('SUB', m => { const [o, a, b] = m.popN(3); const s = Math.max(1, a.v), e = b.v; if (o.t === 'str') m.push(S(o.v.slice(s - 1, e))); else if (o.t === 'list') m.push(L(o.v.slice(s - 1, e))); else fail(E.bat); });
+d('POS', m => { const [o, x] = m.popN(2); if (o.t === 'str') m.push(R(o.v.indexOf(x.v) + 1)); else if (o.t === 'list') { const i = o.v.findIndex(y => same(y, x)); m.push(R(i + 1)); } else fail(E.bat); });
+d('REVLIST', m => { const o = m.pop(); if (o.t !== 'list') fail(E.bat); m.push(L(o.v.slice().reverse())); });
+d('SORT', m => { const o = m.pop(); if (o.t !== 'list') fail(E.bat); m.push(L(o.v.slice().sort((a, b) => cmpVals(a, b)))); });
+d('ΔLIST', m => { const o = m.pop(); m.push(L(o.v.slice(1).map((x, i) => sub(x, o.v[i])))); });
+d('ΣLIST', m => { const o = m.pop(); m.push(o.v.reduce((s, x) => add(s, x))); });
+d('ΠLIST', m => { const o = m.pop(); m.push(o.v.reduce((s, x) => mul(s, x))); });
+d('ADD', m => { const [a, b] = m.popN(2); m.push(FN['+']([a, b])); });
+dg('SEQ', function* (m) { const [e, v, a, b, s] = m.popN(5); const out = []; const fr = new Map(); m.env.push(fr); try { for (let k = a.v; s.v > 0 ? k <= b.v : k >= b.v; k += s.v) { fr.set(v.v, R(k)); const sl = m.stack.length; yield* m.evalObj(e); out.push(m.pop()); } } finally { m.env.pop(); } m.push(L(out)); });
+dg('DOLIST', function* (m) { const [ls, p] = m.popN(2); const lists = ls.v; const n = Math.min(...lists.map(l => l.v.length)); const out = []; for (let i = 0; i < n; i++) { const sl = m.stack.length; lists.forEach(l => m.push(l.v[i])); yield* m.evalObj(p); out.push(...m.stack.splice(sl)); } m.push(L(out)); });
+dg('DOSUBS', function* (m) { const [ls, p] = m.popN(2); const l = ls.v; const out = []; for (let i = 0; i < l.length; i++) { const sl = m.stack.length; m.push(l[i]); yield* m.evalObj(p); out.push(...m.stack.splice(sl)); } m.push(L(out)); });
+dg('STREAM', function* (m) { const [ls, p] = m.popN(2); const l = ls.v; if (!l.length) fail(E.bav); m.push(l[0]); for (let i = 1; i < l.length; i++) { m.push(l[i]); yield* m.evalObj(p); } });
+dg('MAP', function* (m) { yield* CMDG.DOSUBS(m); });
+// vectors / matrices
+d('DOT', m => { const [a, b] = m.popN(2); if (a.t !== 'vec' || b.t !== 'vec') fail(E.bat); if (a.v.length !== b.v.length) fail(E.dim); m.push(R(chk(a.v.reduce((s, x, i) => s + x * b.v[i], 0)))); });
+d('CROSS', m => { const [a, b] = m.popN(2); if (a.t !== 'vec' || b.t !== 'vec' || a.v.length !== 3 || b.v.length !== 3) fail(E.bat); const [x, y, z] = a.v, [p, q, r] = b.v; m.push(V([y * r - z * q, z * p - x * r, x * q - y * p].map(nz))); });
+d('IDN', m => { const o = m.pop(); m.push(M(idn(o.t === 'mat' ? o.v.length : o.v))); });
+d('CON', m => { const [s, x] = m.popN(2); if (s.t === 'list') m.push(M(Array.from({ length:s.v[0].v }, () => Array(s.v[1].v).fill(x.v)))); else m.push(V(Array(s.v).fill(x.v))); });
+d('RDM', m => { const [o, s] = m.popN(2); const flat = o.t === 'mat' ? o.v.flat() : o.v; if (s.v.length === 1) { if (s.v[0].v !== flat.length) fail(E.dim); m.push(V(flat)); } else { const r = s.v[0].v, c = s.v[1].v; if (r * c !== flat.length) fail(E.dim); m.push(M(Array.from({ length:r }, (_, i) => flat.slice(i * c, (i + 1) * c)))); } });
+d('TRACE', m => { const o = m.pop(); if (o.t !== 'mat') fail(E.bat); m.push(R(nz(o.v.reduce((s, r, i) => s + r[i], 0)))); });
+d('RNORM', m => { const o = m.pop(); m.push(R(nz(Math.max(...o.v.map(r => r.reduce((s, x) => s + Math.abs(x), 0)))))); });
+d('CNORM', m => { const o = m.pop(); m.push(R(nz(Math.max(...o.v[0].map((_, j) => o.v.reduce((s, r) => s + Math.abs(r[j]), 0)))))); });
+d('RANK', m => { const o = m.pop(); const a = o.v.map(r => r.slice()); let rk = 0; const R_ = a.length, C_ = a[0].length; for (let c = 0; c < C_ && rk < R_; c++) { let p = rk; for (let r = rk; r < R_; r++) if (Math.abs(a[r][c]) > Math.abs(a[p][c])) p = r; if (Math.abs(a[p][c]) < 1e-12) continue; [a[p], a[rk]] = [a[rk], a[p]]; for (let r = rk + 1; r < R_; r++) { const f = a[r][c] / a[rk][c]; for (let k = c; k < C_; k++) a[r][k] -= f * a[rk][k]; } rk++; } m.push(R(rk)); });
+// calculus / solving
+d('∂', m => { const [e, v] = m.popN(2); if (v.t !== 'name') fail(E.bat); m.push(m.derive(e.t === 'name' ? e : e, v.v)); });
+d('∫', m => { const [lo, hi, e, v] = m.popN(4); m.push(R(m.integrate(e, v.v, lo.v, hi.v))); });
+d('COLCT', m => { const o = m.pop(); m.push(o.t === 'alg' ? (r => r.f === undefined ? r : A(r))(simp(o.e)) : o); });
+d('SUBST', m => { const [o, nm, val] = m.popN(3); const sub_ = n => n.f === undefined ? (n.t === 'name' && n.v === nm.v ? toNode(val) : n) : { f:n.f, a:n.a.map(sub_) }; m.push(o.t === 'alg' ? A(sub_(o.e)) : o); });
+d('ROOT', m => { const [eq, v, g] = m.popN(3); if (v.t !== 'name') fail(E.bat); const gv = g.t === 'list' ? g.v[0].v : g.v; m.push(R(m.root(eq, v.v, gv))); });
+d('STEQ', m => { m.store('EQ', m.pop()); }); d('RCEQ', m => { const v = m.lookup('EQ'); if (!v) fail('Undefined Name'); m.push(v); });
+d('SOLVR', m => { const o = m.pop(); m.store('EQ', o); m.req = { view:'solvr' }; });
+d('PEVAL', m => { const [c, x] = m.popN(2); let r = 0; c.v.forEach(a => { r = r * x.v + a; }); m.push(R(nz(r))); });
+// strings in alg: TEXT
+d('DATE', m => { const t = new Date(); m.push(R(Number((t.getMonth() + 1) + '.' + String(t.getDate()).padStart(2, '0') + t.getFullYear()))); });
+d('TIME', m => { const t = new Date(); m.push(R(Number(t.getHours() + '.' + String(t.getMinutes()).padStart(2, '0') + String(t.getSeconds()).padStart(2, '0')))); });
+d('TICKS', m => m.push(B(BigInt.asUintN(64, BigInt(Date.now()) * 8192n / 1000n))));
+d('TSTR', m => { const [dt, tm] = m.popN(2); m.push(S(dt.v + ' ' + tm.v)); });
+const hms2h = x => { const s = Math.sign(x), a = Math.abs(x); const h = Math.floor(a); const mm = Math.floor(nz((a - h) * 100)); const ss = nz(((a - h) * 100 - mm) * 100); return s * (h + mm / 60 + ss / 3600); };
+const h2hms = x => { const s = Math.sign(x), a = Math.abs(x); const h = Math.floor(a); const mn = (a - h) * 60; const mm = Math.floor(nz(mn)); const ss = (mn - mm) * 60; return s * nz(h + mm / 100 + ss / 10000); };
+d('→HMS', m => { const o = m.pop(); m.push(R(h2hms(o.v))); }); d('HMS→', m => { const o = m.pop(); m.push(R(nz(hms2h(o.v)))); });
+d('HMS+', m => { const [a, b] = m.popN(2); m.push(R(h2hms(hms2h(a.v) + hms2h(b.v)))); }); d('HMS-', m => { const [a, b] = m.popN(2); m.push(R(h2hms(hms2h(a.v) - hms2h(b.v)))); });
+d('DATE+', m => { const [dt, n] = m.popN(2); const s = String(dt.v.toFixed(6)); const [mo, rest] = s.split('.'); const day = +rest.slice(0, 2), yr = +rest.slice(2, 6); const t = new Date(yr, +mo - 1, day + n.v); m.push(R(Number((t.getMonth() + 1) + '.' + String(t.getDate()).padStart(2, '0') + t.getFullYear()))); });
+d('DDAYS', m => { const p = x => { const [mo, rest] = x.v.toFixed(6).split('.'); return new Date(+rest.slice(2, 6), +mo - 1, +rest.slice(0, 2)); }; const [a, b] = m.popN(2); m.push(R(Math.round((p(b) - p(a)) / 864e5))); });
+// statistics
+function sdat(m){ const v = m.lookup('ΣDAT'); if (!v) fail('Invalid ΣDAT'); return v.t === 'mat' ? v.v : v.t === 'vec' ? v.v.map(x => [x]) : fail('Invalid ΣDAT'); }
+d('Σ+', m => { const o = m.pop(); const row = o.t === 'real' ? [o.v] : o.t === 'vec' ? o.v : fail(E.bat); const v = m.lookup('ΣDAT'); const rows = v ? sdat(m) : []; if (rows.length && rows[0].length !== row.length) fail(E.dim); m.store('ΣDAT', M(rows.concat([row]))); });
+d('Σ-', m => { const r = sdat(m); if (!r.length) fail(E.bav); m.push(r.length && r[r.length - 1].length > 1 ? V(r[r.length - 1]) : R(r[r.length - 1][0])); const rest = r.slice(0, -1); m.store('ΣDAT', rest.length ? M(rest) : M([[0]])); if (!rest.length) m.cur.vars.delete('ΣDAT'); });
+d('CLΣ', m => { m.cur.vars.delete('ΣDAT'); });
+const colStat = (name, f) => d(name, m => { const r = sdat(m); const cols = r[0].map((_, j) => f(r.map(x => x[j]))); m.push(cols.length === 1 ? R(nz(cols[0])) : V(cols.map(nz))); });
+const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
+const varS = a => { const mu = mean(a); return a.reduce((s, x) => s + (x - mu) ** 2, 0) / (a.length - 1); };
+colStat('TOT', a => a.reduce((s, x) => s + x, 0)); colStat('MEAN', mean); colStat('VAR', varS); colStat('SDEV', a => Math.sqrt(varS(a)));
+colStat('PVAR', a => varS(a) * (a.length - 1) / a.length); colStat('PSDEV', a => Math.sqrt(varS(a) * (a.length - 1) / a.length));
+colStat('MAXΣ', a => Math.max(...a)); colStat('MINΣ', a => Math.min(...a));
+d('NΣ', m => m.push(R(sdat(m).length)));
+const xy = m => { const r = sdat(m); if (r[0].length < 2) fail('Invalid ΣDAT'); return [r.map(x => x[0]), r.map(x => x[1])]; };
+d('ΣX', m => m.push(R(nz(xy(m)[0].reduce((s, x) => s + x, 0))))); d('ΣY', m => m.push(R(nz(xy(m)[1].reduce((s, x) => s + x, 0)))));
+d('ΣX^2', m => m.push(R(nz(xy(m)[0].reduce((s, x) => s + x * x, 0))))); d('ΣY^2', m => m.push(R(nz(xy(m)[1].reduce((s, x) => s + x * x, 0)))));
+d('ΣXY', m => { const [x, y] = xy(m); m.push(R(nz(x.reduce((s, v, i) => s + v * y[i], 0)))); });
+const cov = (x, y) => { const mx = mean(x), my = mean(y); return x.reduce((s, v, i) => s + (v - mx) * (y[i] - my), 0) / (x.length - 1); };
+d('COV', m => { const [x, y] = xy(m); m.push(R(nz(cov(x, y)))); }); d('PCOV', m => { const [x, y] = xy(m); m.push(R(nz(cov(x, y) * (x.length - 1) / x.length))); });
+d('CORR', m => { const [x, y] = xy(m); m.push(R(nz(cov(x, y) / Math.sqrt(varS(x) * varS(y))))); });
+d('LR', m => { const [x, y] = xy(m); const b = cov(x, y) / varS(x), a = mean(y) - b * mean(x); m.lr = { a, b }; m.push(R(nz(a))); m.push(R(nz(b))); });
+d('PREDY', m => { const x = m.pop(); m.push(R(nz(m.lr.a + m.lr.b * x.v))); }); d('PREDX', m => { const y = m.pop(); m.push(R(nz((y.v - m.lr.a) / m.lr.b))); });
+// plotting
+function pix(m, x, y, on){ x = Math.round(x); y = Math.round(y); if (x >= 0 && x < 131 && y >= 0 && y < 64) m.pict[y * 131 + x] = on === undefined ? 1 : on; }
+function line(m, x0, y0, x1, y1){ x0 = Math.round(x0); y0 = Math.round(y0); x1 = Math.round(x1); y1 = Math.round(y1); const dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1; let e = dx + dy; for (let k = 0; k < 400; k++) { pix(m, x0, y0); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } } }
+const px = (m, x) => (x - m.plot.xmin) / (m.plot.xmax - m.plot.xmin) * 130, py = (m, y) => (m.plot.ymax - y) / (m.plot.ymax - m.plot.ymin) * 63;
+function drawAxes(m){ const p = m.plot; if (p.ymin < 0 && p.ymax > 0) line(m, 0, py(m, 0), 130, py(m, 0)); if (p.xmin < 0 && p.xmax > 0) line(m, px(m, 0), 0, px(m, 0), 63); }
+function plotEq(m){
+  const eq = m.lookup('EQ'); if (!eq) fail('Undefined Name'); const p = m.plot; const eqs = eq.t === 'list' ? eq.v : [eq];
+  for (const e of eqs) {
+    const f = m.fnOfRaw(e, p.indep); let prev = null;
+    if (p.type === 'FUNCTION') {
+      for (let i = 0; i <= 130; i++) { const x = p.xmin + i * (p.xmax - p.xmin) / 130; let y; try { y = f(x); } catch (er) { prev = null; continue; } if (!isFinite(y)) { prev = null; continue; } const yy = py(m, y); if (prev !== null && Math.abs(yy - prev) < 200) line(m, i - 1, prev, i, yy); else pix(m, i, yy); prev = yy; }
+    } else {
+      const lo = p.tmin !== undefined ? p.tmin : 0, hi = p.tmax !== undefined ? p.tmax : (p.type === 'POLAR' ? 2 * (ENV.angle === 'RAD' ? PI : ENV.angle === 'DEG' ? 180 : 200) : 6.28), steps = 130; let pp = null;
+      for (let i = 0; i <= steps; i++) { const t = lo + (hi - lo) * i / steps; let xv, yv; try { const r = m.fnCx(e, p.indep, t); if (p.type === 'POLAR') { const th = toRad(t); xv = r.re * Math.cos(th); yv = r.re * Math.sin(th); } else { xv = r.re; yv = r.im; } } catch (er) { pp = null; continue; } const q = [px(m, xv), py(m, yv)]; if (pp) line(m, pp[0], pp[1], q[0], q[1]); pp = q; }
+    }
+  }
+}
+Machine.prototype.fnOfRaw = function (eq, v) { if (eq.t === 'name') { const val = this.lookup(eq.v); if (val) eq = val; } return this.fnOf(eq, v); };
+Machine.prototype.fnCx = function (eq, v, x) { const fr = new Map([[v, R(x)]]); this.env.push(fr); try { let r; if (eq.t === 'prog') { this.evalSync(eq); r = this.pop(); } else r = this.evalAlg(eq, true); return r.t === 'real' ? { re:r.v, im:0 } : r.t === 'cplx' ? r : fail(E.bat); } finally { this.env.pop(); } };
+Machine.prototype.autoscale = function () {
+  const eq = this.lookup('EQ'); if (!eq) fail('Undefined Name'); const p = this.plot; if (p.type !== 'FUNCTION') return; const f = this.fnOfRaw(eq.t === 'list' ? eq.v[0] : eq, p.indep); const ys = [];
+  for (let i = 0; i <= 130; i++) { try { const y = f(p.xmin + i * (p.xmax - p.xmin) / 130); if (isFinite(y)) ys.push(y); } catch (e) {} }
+  if (!ys.length) return; ys.sort((a, b) => a - b); const lo = ys[Math.floor(ys.length * 0.05)], hi = ys[Math.ceil(ys.length * 0.95) - 1]; let pad = (hi - lo) * 0.1 || 1; p.ymin = lo - pad; p.ymax = hi + pad;
+};
+Machine.prototype.drawPlot = function (axes) { this.pict.fill(0); if (axes !== false) drawAxes(this); plotEq(this); };
+d('ERASE', m => m.pict.fill(0)); d('DRAX', m => drawAxes(m)); d('DRAW', m => { plotEq(m); }); d('AUTO', m => { m.autoscale(); });
+d('PLOT', m => { m.drawPlot(); m.req = { view:'plot' }; }); d('PVIEW', m => { m.req = { view:'plot' }; }); d('PICTURE', m => { m.req = { view:'plot' }; });
+d('XRNG', m => { const [a, b] = m.popN(2); m.plot.xmin = a.v; m.plot.xmax = b.v; }); d('YRNG', m => { const [a, b] = m.popN(2); m.plot.ymin = a.v; m.plot.ymax = b.v; });
+d('INDEP', m => { m.plot.indep = m.pop().v; });
+d('FUNCTION', m => { m.plot.type = 'FUNCTION'; }); d('POLAR2', m => { }); d('PARAMETRIC', m => { m.plot.type = 'PARAMETRIC'; });
+d('PTYPEΡ', m => { m.plot.type = 'POLAR'; });
+d('PIXON', m => { const o = m.pop(); pix(m, o.re !== undefined ? o.re : o.v[0], o.im !== undefined ? o.im : o.v[1]); });
+d('PIXOFF', m => { const o = m.pop(); pix(m, o.re, o.im, 0); });
+d('LINE', m => { const [a, b] = m.popN(2); line(m, a.re, a.im, b.re, b.im); });
+d('PIX?', m => { const o = m.pop(); m.push(R(m.pict[Math.round(o.im) * 131 + Math.round(o.re)] ? 1 : 0)); });
+d('DEF', m => {
+  const o = m.pop(); if (o.t !== 'alg' || o.e.f !== '=') fail(E.bat);
+  const [l, r] = o.e.a;
+  if (l.f === undefined && l.t === 'name') m.store(l.v, r.f === undefined ? r : A(r));
+  else if (l.f !== undefined && l.a.every(x => x.f === undefined && x.t === 'name')) m.store(l.f, P([N('→', false), ...l.a.map(x => N(x.v, false)), r.f === undefined ? r : A(r)]));
+  else fail(E.bav);
+});
+// ---- electronics helpers ----
+const TWOPI = R(2 * PI12);
+d('PAR', m => { const [a, b] = m.popN(2); m.push(div(mul(a, b), add(a, b))); });
+d('RCF', m => { const [r, c] = m.popN(2); m.push(div(R(1), mul(mul(TWOPI, r), c))); });
+d('LCFR', m => { const [l, c] = m.popN(2); m.push(div(R(1), mul(TWOPI, FN['\u221a']([mul(l, c)])))); });
+return {Machine,parseRPL,fmtObj,fmtReal,fmtAlg,R,C,S,L,N,P,A,V,M,B,TG,U,CMD,CMDG,FN,AR,E,ENV,RPLError,UT,parseUnit,unitInfo,convertUnit,nz,PI12,KW,IDRE,fmtUnit,compile,CONST};})();
 
-render();
-</script>
-</body>
-</html>
+// ===== HP48G UI: LCD, keyboard, menus, controller =====
+const { Machine, parseRPL, fmtObj, R, C, S, L, N, P, A, V, M, B, TG, U, CMD, CMDG, FN, AR, ENV, nz, parseUnit, convertUnit, KW, CONST } = HP48;
+const FONT5 = [[0,0,0,0,0],[0,0,0x5F,0,0],[0,7,0,7,0],[0x14,0x7F,0x14,0x7F,0x14],[0x24,0x2A,0x7F,0x2A,0x12],[0x23,0x13,8,0x64,0x62],[0x36,0x49,0x56,0x20,0x50],[0,8,7,3,0],[0,0x1C,0x22,0x41,0],[0,0x41,0x22,0x1C,0],[0x2A,0x1C,0x7F,0x1C,0x2A],[8,8,0x3E,8,8],[0,0x80,0x70,0x30,0],[8,8,8,8,8],[0,0,0x60,0x60,0],[0x20,0x10,8,4,2],
+[0x3E,0x51,0x49,0x45,0x3E],[0,0x42,0x7F,0x40,0],[0x72,0x49,0x49,0x49,0x46],[0x21,0x41,0x49,0x4D,0x33],[0x18,0x14,0x12,0x7F,0x10],[0x27,0x45,0x45,0x45,0x39],[0x3C,0x4A,0x49,0x49,0x31],[0x41,0x21,0x11,9,7],[0x36,0x49,0x49,0x49,0x36],[0x46,0x49,0x49,0x29,0x1E],[0,0,0x14,0,0],[0,0x40,0x34,0,0],[0,8,0x14,0x22,0x41],[0x14,0x14,0x14,0x14,0x14],[0,0x41,0x22,0x14,8],[2,1,0x59,9,6],
+[0x3E,0x41,0x5D,0x59,0x4E],[0x7C,0x12,0x11,0x12,0x7C],[0x7F,0x49,0x49,0x49,0x36],[0x3E,0x41,0x41,0x41,0x22],[0x7F,0x41,0x41,0x41,0x3E],[0x7F,0x49,0x49,0x49,0x41],[0x7F,9,9,9,1],[0x3E,0x41,0x41,0x51,0x73],[0x7F,8,8,8,0x7F],[0,0x41,0x7F,0x41,0],[0x20,0x40,0x41,0x3F,1],[0x7F,8,0x14,0x22,0x41],[0x7F,0x40,0x40,0x40,0x40],[0x7F,2,0x1C,2,0x7F],[0x7F,4,8,0x10,0x7F],[0x3E,0x41,0x41,0x41,0x3E],[0x7F,9,9,9,6],[0x3E,0x41,0x51,0x21,0x5E],[0x7F,9,0x19,0x29,0x46],[0x26,0x49,0x49,0x49,0x32],[3,1,0x7F,1,3],[0x3F,0x40,0x40,0x40,0x3F],[0x1F,0x20,0x40,0x20,0x1F],[0x3F,0x40,0x38,0x40,0x3F],[0x63,0x14,8,0x14,0x63],[3,4,0x78,4,3],[0x61,0x59,0x49,0x4D,0x43],[0,0x7F,0x41,0x41,0x41],[2,4,8,0x10,0x20],[0,0x41,0x41,0x41,0x7F],[4,2,1,2,4],[0x40,0x40,0x40,0x40,0x40],
+[0,3,7,8,0],[0x20,0x54,0x54,0x78,0x40],[0x7F,0x28,0x44,0x44,0x38],[0x38,0x44,0x44,0x44,0x28],[0x38,0x44,0x44,0x28,0x7F],[0x38,0x54,0x54,0x54,0x18],[0,8,0x7E,9,2],[0x18,0xA4,0xA4,0x9C,0x78],[0x7F,8,4,4,0x78],[0,0x44,0x7D,0x40,0],[0x20,0x40,0x40,0x3D,0],[0x7F,0x10,0x28,0x44,0],[0,0x41,0x7F,0x40,0],[0x7C,4,0x78,4,0x78],[0x7C,8,4,4,0x78],[0x38,0x44,0x44,0x44,0x38],[0xFC,0x18,0x24,0x24,0x18],[0x18,0x24,0x24,0x18,0xFC],[0x7C,8,4,4,8],[0x48,0x54,0x54,0x54,0x24],[4,4,0x3F,0x44,0x24],[0x3C,0x40,0x40,0x20,0x7C],[0x1C,0x20,0x40,0x20,0x1C],[0x3C,0x40,0x30,0x40,0x3C],[0x44,0x28,0x10,0x28,0x44],[0x4C,0x90,0x90,0x90,0x7C],[0x44,0x64,0x54,0x4C,0x44],[0,8,0x36,0x41,0],[0,0,0x77,0,0],[0,0x41,0x36,8,0],[2,1,2,4,2]];
+const CUSTOM5 = { '\u2192':[8,8,0x2A,0x1C,8], '\u2190':[8,0x1C,0x2A,8,8], '\u00ab':[8,0x14,0x2A,0x14,0x22], '\u00bb':[0x22,0x14,0x2A,0x14,8], '\u2026':[0x40,0,0x40,0,0x40],
+  '\u00b0':[0,2,5,2,0], '\u03c0':[2,0x7E,2,0x7E,2], '\u221a':[0x10,0x60,0x1C,3,1], '\u2220':[0x40,0x20,0x10,0x7C,0x40], '\u2264':[0x14,0x14,0x14,0x22,0x41], '\u2265':[0x41,0x22,0x14,0x14,0x14], '\u2260':[0x24,0x14,0x7E,0x28,0x24], '\u21b2':[0x10,0x10,0x14,0x1C,4] };
+const rawGlyphs = {};
+function glyph5(ch){
+  const c = ch.codePointAt(0);
+  if (CUSTOM5[ch]) return CUSTOM5[ch];
+  if (c >= 32 && c <= 126) return FONT5[c - 32];
+  if (rawGlyphs[ch]) return rawGlyphs[ch];
+  let cols = [0x7F, 0x41, 0x41, 0x41, 0x7F];
+  try {
+    const cv = document.createElement('canvas'); cv.width = 8; cv.height = 10; const cx = cv.getContext('2d', { willReadFrequently:true });
+    cx.font = 'bold 9px "DejaVu Sans","Roboto","Noto Sans",sans-serif'; cx.textBaseline = 'alphabetic'; cx.fillStyle = '#000'; cx.fillText(ch, 0, 7.5);
+    const d = cx.getImageData(0, 0, 8, 10).data; cols = [0, 0, 0, 0, 0];
+    for (let x = 0; x < 5; x++) for (let y = 0; y < 8; y++) if (d[(y * 8 + x) * 4 + 3] > 100) cols[x] |= 1 << y;
+  } catch (e) {}
+  return rawGlyphs[ch] = cols;
+}
+const F3 = { A:[2,5,7,5,5], B:[6,5,6,5,6], C:[3,4,4,4,3], D:[6,5,5,5,6], E:[7,4,6,4,7], F:[7,4,6,4,4], G:[3,4,5,5,3], H:[5,5,7,5,5], I:[7,2,2,2,7], J:[1,1,1,5,2], K:[5,5,6,5,5], L:[4,4,4,4,7], M:[5,7,7,5,5], N:[6,5,5,5,5], O:[2,5,5,5,2], P:[6,5,6,4,4], Q:[2,5,5,7,3], R:[6,5,6,5,5], S:[3,4,2,1,6], T:[7,2,2,2,2], U:[5,5,5,5,7], V:[5,5,5,5,2], W:[5,5,7,7,5], X:[5,5,2,5,5], Y:[5,5,2,2,2], Z:[7,1,2,4,7],
+  0:[7,5,5,5,7], 1:[2,6,2,2,7], 2:[6,1,2,4,7], 3:[6,1,2,1,6], 4:[5,5,7,1,1], 5:[7,4,6,1,6], 6:[3,4,7,5,7], 7:[7,1,2,2,2], 8:[7,5,7,5,7], 9:[7,5,7,1,6],
+  '-':[0,0,7,0,0], '+':[0,2,7,2,0], '.':[0,0,0,0,2], '/':[1,1,2,4,4], '*':[0,5,2,5,0], '=':[0,7,0,7,0], '<':[1,2,4,2,1], '>':[4,2,1,2,4], '(':[1,2,2,2,1], ')':[4,2,2,2,4], '{':[3,2,6,2,3], '}':[6,2,3,2,6], '[':[3,2,2,2,3], ']':[6,2,2,2,6], ':':[0,2,0,2,0], ',':[0,0,0,2,4], '_':[0,0,0,0,7], "'":[2,2,0,0,0], '^':[2,5,0,0,0], '!':[2,2,2,0,2], '?':[6,1,2,0,2], '#':[5,7,5,7,5], '%':[5,1,2,4,5], ' ':[0,0,0,0,0], '\u00b0':[2,5,2,0,0], '\u2192':[0,2,7,2,0], '\u03a3':[7,4,2,4,7], '\u2202':[3,1,3,5,3], '\u222b':[1,2,2,2,4], '\u221a':[1,1,2,6,2], '\u03c0':[7,5,5,5,5], '\u00c5':[2,5,7,5,5] };
+const LCDW = 131, LCDH = 71;
+const CH_PER_LINE = 21;
+
+// ----- constants library -----
+const CONSTS = [['c','299792458_m/s'],['g','9.80665_m/s^2'],['G','6.67259E-11_m^3/(kg*s^2)'],['h','6.62607E-34_J*s'],['k','1.38065E-23_J/K'],['NA','6.02214E23_mol^-1'],
+  ['R','8.31451_J/(mol*K)'],['Vm','.0224141_m^3/mol'],['\u03c3','5.6705E-8_W/(m^2*K^4)'],['\u03b50','8.8541878E-12_F/m'],['\u03bc0','1.2566370614E-6_N/A^2'],['qe','1.60218E-19_C'],
+  ['me','9.10939E-31_kg'],['mp','1.67262E-27_kg'],['mn','1.67493E-27_kg'],['\u03b1','7.29735E-3'],['\u03bcB','9.27401E-24_J/T'],['Rinf','10973731.6_m^-1']];
+
+// ----- menu definitions -----
+const UNIT_CATS = {
+  LENG:['m','cm','mm','km','in','ft','yd','mi','nmi','mil','\u00c5','ly','pc','au','fermi'], AREA:['m^2','cm^2','ft^2','in^2','acre','ha','mi^2','km^2','yd^2'],
+  VOL:['m^3','l','ml','gal','qt','pt','cup','floz','tbsp','tsp','galUK','bbl'], TIME:['s','min','h','d','yr','ms','Hz','kHz','MHz'],
+  SPEED:['m/s','ft/s','mph','kph','knot','km/h'], MASS:['kg','g','mg','lb','oz','slug','ton','mton','ct','grain','u'], FORCE:['N','lbf','dyn','kip','kgf','gf'],
+  ENRG:['J','erg','cal','Btu','kWh','eV','therm','kJ'], POWR:['W','kW','MW','hp','mW'], PRESS:['Pa','kPa','MPa','bar','atm','psi','torr','mmHg','inHg'],
+  TEMP:['K','\u00b0C','\u00b0F','R'], ANGL:['\u00b0','rad','grad','arcmin','arcs'], ELEC:['A','V','ohm','C','F','H','S','T','Wb','mA','mV'] };
+const MENUS = {
+  MTH:[['VECTR','M:VECTR'],['MATR','M:MATR'],['LIST','M:LIST'],['HYP','M:HYP'],['REAL','M:REAL'],['BASE','M:BASE'],['PROB','M:PROB'],['CMPLX','M:CMPLX'],'PAR','LCFR','RCF'],
+  VECTR:['DOT','CROSS','ABS','V\u2192','\u2192V2','\u2192V3'], MATR:['DET','INV','TRN','IDN','CON','RDM','TRACE','RANK','RNORM','CNORM','\u2192ARRY','ARRY\u2192','GET','PUT','SIZE','GETI','PUTI'],
+  LIST:['\u0394LIST','\u03a3LIST','\u03a0LIST','SORT','REVLIST','SEQ','DOLIST','DOSUBS','STREAM','POS','HEAD','TAIL','GET','PUT','GETI','PUTI','SIZE','ADD','\u2192LIST','OBJ\u2192','SUB'],
+  HYP:['SINH','ASINH','COSH','ACOSH','TANH','ATANH','EXPM','LNP1'], REAL:['%','%CH','%T','MOD','MIN','MAX','ABS','SIGN','MANT','XPON','IP','FP','RND','TRNC','FLOOR','CEIL','D\u2192R','R\u2192D','NEG'],
+  BASE:['HEX','DEC','OCT','BIN','R\u2192B','B\u2192R','AND','OR','XOR','NOT','SL','SR','ASR','SLB','SRB','RL','RR','RLB','RRB','STWS','RCWS'],
+  PROB:['COMB','PERM','!','RAND','RDZ'], CMPLX:['RE','IM','ARG','CONJ','SIGN','ABS','R\u2192C'],
+  PRG:[['STACK','M:PSTACK'],['MEM','M:PMEM'],['BRCH','M:BRCH'],['TEST','M:TEST'],['TYPE','M:TYPE'],['LIST','M:LIST'],['OUT','M:OUT'],['IN','M:IN'],['ERROR','M:ERROR'],['RUN','M:RUN']],
+  PSTACK:['SWAP','DROP','DUP','OVER','ROT','ROLL','ROLLD','PICK','DEPTH','DUP2','DUPN','DROP2','DROPN','CLEAR','LASTARG','UNDO'],
+  PMEM:['PURGE','CRDIR','VARS','PATH','HOME','UPDIR','ORDER','CLVAR','PGDIR','MEM','STO+','STO-','STO*','STO/','INCR','DECR','SNEG','SINV','SF','CF','FS?','FC?','FS?C','FC?C'],
+  BRCH:[['IF','~IF | THEN  END'],['CASE','~CASE | THEN  END  END'],['START','~START | NEXT'],['FOR','~FOR | NEXT'],['DO','~DO | UNTIL  END'],['WHILE','~WHILE | REPEAT  END'],
+    ['THEN','~THEN'],['ELSE','~ELSE'],['END','~END'],['NEXT','~NEXT'],['STEP','~STEP'],['UNTIL','~UNTIL'],['REPEAT','~REPEAT'],['IFERR','~IFERR | THEN  END'],'IFT','IFTE','EVAL'],
+  TEST:['==','\u2260','<','M:','\u2264','\u2265','AND','OR','XOR','NOT','SAME','TYPE'], TYPE:['OBJ\u2192','\u2192ARRY','\u2192LIST','\u2192STR','STR\u2192','TYPE','\u2192TAG','DTAG','\u2192UNIT','NUM','CHR'],
+  OUT:['DISP','CLLCD','FREEZE','MSGBOX','BEEP'], IN:['INPUT','PROMPT','KEY','WAIT'], ERROR:['DOERR','ERRN','ERRM','ERR0'], RUN:['HALT','KILL','EVAL'],
+  MODES:['STD','FIX','SCI','ENG','DEG','RAD','GRAD','RECT','POLAR','BEEP'], MEMORY:['MEM','PURGE','CRDIR','PGDIR','VARS','PATH','ORDER','CLVAR','HOME','UPDIR',['RESET','@reset']],
+  STACK:['SWAP','DUP','OVER','ROT','DROP','CLEAR','ROLL','ROLLD','PICK','DEPTH','DUP2','DROP2'],
+  SOLVE:['SOLVR','ROOT','STEQ','RCEQ'], PLOT:[['PLOT','@plot'],'DRAW','ERASE','AUTO','XRNG','YRNG',['FUNC','@ptype:FUNCTION'],['PARAM','@ptype:PARAMETRIC'],['POLAR','@ptype:POLAR'],'INDEP','DRAX','PIXON','PIXOFF','LINE'],
+  SYMB:['\u2202','\u222b',['\u03a3','a:\u03a3(I=1,5,|)'],'COLCT','SUBST','\u2192NUM'], TIME:['DATE','TIME','TICKS','TSTR','\u2192HMS','HMS\u2192','HMS+','HMS-','DATE+','DDAYS'],
+  STAT:['\u03a3+','\u03a3-','CL\u03a3','N\u03a3','TOT','MEAN','SDEV','VAR','MAX\u03a3','MIN\u03a3','CORR','COV','LR','PREDX','PREDY','PSDEV','PVAR','PCOV','\u03a3X','\u03a3Y','\u03a3XY','\u03a3X^2','\u03a3Y^2'],
+  UNITS:[['LENG','M:U:LENG'],['AREA','M:U:AREA'],['VOL','M:U:VOL'],['TIME','M:U:TIME'],['SPEED','M:U:SPEED'],['MASS','M:U:MASS'],['FORCE','M:U:FORCE'],['ENRG','M:U:ENRG'],['POWR','M:U:POWR'],['PRESS','M:U:PRESS'],['TEMP','M:U:TEMP'],['ANGL','M:U:ANGL'],['ELEC','M:U:ELEC'],['TOOLS','M:UTOOLS']],
+  UTOOLS:['CONVERT','UBASE','UVAL','\u2192UNIT'], EQLIB:CONSTS.map(c => [c[0], { k:c[1] }]),
+  ISTACK:[['ECHO','@i_echo'],['EDIT','@i_edit'],['PICK','@i_pick'],['ROLL','@i_roll'],['ROLLD','@i_rolld'],['DROP','@i_drop']],
+  PLOTV:[['ZIN','@p_zin'],['ZOUT','@p_zout'],['AUTO','@p_auto'],['TRACE','@p_trace'],['EXIT','@p_exit']]
+};
+const ALGFN = new Set(['\u2202', '\u222b', '\u03a3']);
+const OPS = new Set(['+', '-', '*', '/', '^', '==', '<', '>', '\u2264', '\u2265', '\u2260', 'AND', 'OR', 'XOR']);
+const CHARSET = ' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~\u00ab\u00bb\u2192\u2190\u2264\u2265\u2260\u00b0\u2220\u03c0\u2202\u222b\u03a3\u221a\u03b1\u03b2\u03b3\u03b4\u03b5\u03bb\u03bc\u03c1\u03c3\u03c4\u03c6\u03c9\u0394\u03a0\u03a9\u2026\u21b2\u00b1\u00d7\u00f7\u00b2\u00b3\u00b5\u00a3\u00a5\u20ac';
+
+// ----- key table -----
+const LK = '#c8a4d8', RK = '#5fe0c2';
+const KEYS = {};
+function K(id, o){ o.id = id; KEYS[id] = o; return o; }
+const ROWS = [
+  [0,1,2,3,4,5].map(i => K('S' + i, { a:'s:' + i, al:'ABCDEF'[i], soft:true })),
+  [K('MTH', { lab:'MTH', a:'m:MTH', L:['RAD','f:angle'], R:['POLAR','f:coord'], al:'G' }), K('PRG', { lab:'PRG', a:'m:PRG', R:['CHARS','f:chars'], al:'H' }), K('CST', { lab:'CST', a:'m:CST', R:['MODES','m:MODES'], al:'I' }),
+   K('VAR', { lab:'VAR', a:'m:VAR', R:['MEMORY','m:MEMORY'], al:'J' }), K('UP', { lab:'\u25b2', a:'f:up', R:['STACK','m:STACK'], al:'K', tri:true }), K('NXT', { lab:'NXT', a:'f:next', L:['PREV','f:prev'], R:['MENU','f:lastmenu'], al:'L' })],
+  [K('TICK', { lab:"'", a:'f:tick', L:['UP','c:UPDIR'], R:['HOME','c:HOME'], al:'M' }), K('STO', { lab:'STO', a:'c:STO', L:['DEF','c:DEF'], R:['RCL','c:RCL'], al:'N' }), K('EVAL', { lab:'EVAL', a:'c:EVAL', L:['NUM','c:\u2192NUM'], R:['UNDO','c:UNDO'], al:'O' }),
+   K('LEFT', { lab:'\u25c0', a:'f:left', L:['PICTURE','f:picture'], al:'P', tri:true }), K('DOWN', { lab:'\u25bc', a:'f:down', L:['VIEW','f:view'], al:'Q', tri:true }), K('RIGHT', { lab:'\u25b6', a:'f:right', L:['SWAP','c:SWAP'], al:'R', tri:true })],
+  [K('SIN', { lab:'SIN', a:'c:SIN', L:['ASIN','c:ASIN'], R:['\u2202','c:\u2202'], al:'S' }), K('COS', { lab:'COS', a:'c:COS', L:['ACOS','c:ACOS'], R:['\u222b','c:\u222b'], al:'T' }), K('TAN', { lab:'TAN', a:'c:TAN', L:['ATAN','c:ATAN'], R:['\u2211','a:\u03a3(I=1,5,|)'], al:'U' }),
+   K('SQRT', { lab:'\u221ax', a:'c:\u221a', L:['x\u00b2','c:SQ'], R:['\u02e3\u221ay','c:XROOT'], al:'V' }), K('POW', { lab:'y<sup>x</sup>', a:'c:^', L:['10\u02e3','c:ALOG'], R:['LOG','c:LOG'], al:'W' }), K('INV', { lab:'1/x', a:'c:INV', L:['e\u02e3','c:EXP'], R:['LN','c:LN'], al:'X' })],
+  [K('ENTER', { lab:'ENTER', a:'f:enter', L:['EQUATION','f:eqn'], R:['MATRIX','f:matrix'], span:2 }), K('CHS', { lab:'+/-', a:'f:chs', L:['EDIT','f:edit'], R:['CMD','f:cmdhist'], al:'Y' }), K('EEX', { lab:'EEX', a:'f:eex', L:['PURG','c:PURGE'], R:['ARG','c:ARG'], al:'Z' }),
+   K('DEL', { lab:'DEL', a:'f:del', L:['CLEAR','c:CLEAR'] }), K('BKSP', { lab:'\u27f5', a:'f:bksp', L:['DROP','c:DROP'] })],
+  [K('ALPHA', { lab:'\u03b1', a:'f:alphaKey', L:['USER','f:user'], R:['ENTRY','f:entry'] }), K('N7', { lab:'7', a:'t:7', ch:'7', R:['SOLVE','m:SOLVE'], num:true }), K('N8', { lab:'8', a:'t:8', ch:'8', R:['PLOT','m:PLOT'], num:true }), K('N9', { lab:'9', a:'t:9', ch:'9', R:['SYMBOLIC','m:SYMB'], num:true }),
+   K('DIV', { lab:'\u00f7', a:'c:/', ch:'/', L:['( )','p:()'], R:['#','t:#'] })],
+  [K('SHL', { a:'f:shL', shift:'L' }), K('N4', { lab:'4', a:'t:4', ch:'4', R:['TIME','m:TIME'], num:true }), K('N5', { lab:'5', a:'t:5', ch:'5', R:['STAT','m:STAT'], num:true }), K('N6', { lab:'6', a:'t:6', ch:'6', R:['UNITS','m:UNITS'], num:true }),
+   K('MUL', { lab:'\u00d7', a:'c:*', ch:'*', L:['[ ]','p:[]'], R:['_','t:_'] })],
+  [K('SHR', { a:'f:shR', shift:'R' }), K('N1', { lab:'1', a:'t:1', ch:'1', R:['I/O','f:na'], num:true }), K('N2', { lab:'2', a:'t:2', ch:'2', R:['LIBRARY','f:na'], num:true }), K('N3', { lab:'3', a:'t:3', ch:'3', R:['EQ LIB','m:EQLIB'], num:true }),
+   K('SUB', { lab:'-', a:'c:-', ch:'-', L:['\u00ab \u00bb','p:\u00ab\u00bb'], R:['" "','p:""'] })],
+  [K('ON', { lab:'ON', a:'f:on', L:['CONT','f:cont'], R:['OFF','f:off'] }), K('N0', { lab:'0', a:'t:0', ch:'0', L:['=','t:='], R:['\u2192','t:\u2192'], num:true }), K('DOT', { lab:'.', a:'t:.', ch:'.', L:[',','t:,'], R:['\u21b2','t:\u21b2'], num:true }),
+   K('SPC', { lab:'SPC', a:'t: ', ch:' ', L:['\u03c0','t:\u03c0'], R:['\u2220','t:\u2220'] }), K('ADD', { lab:'+', a:'c:+', ch:'+', L:['{ }','p:{}'], R:['::','p:::'] })]
+];
+
+// ===== Calculator controller =====
+class Calc {
+  constructor(){
+    this.m = new Machine(); this.ed = { on:false, text:'', cur:0 }; this.shift = null; this.alpha = 0; this.lastAlphaPress = false;
+    this.menuName = 'MTH'; this.page = 0; this.prevMenu = ['MTH', 0]; this.mode = 'std'; this.msg = null; this.header = null;
+    this.hist = []; this.hptr = -1; this.istack = { ptr:1, off:0 }; this.vw = { lines:[], off:0 }; this.charSel = { i:0 };
+    this.plotTrace = { on:false, i:65 }; this.blink = true; this.onChange = () => {}; this.halted = false; this.freezeDisp = false; this.resetArmed = false;
+    this.waitKey = false; this.menuNameStack = [];
+    this.restore();
+  }
+  // ---------- persistence ----------
+  save(){
+    try {
+      const m = this.m; const ser = d => { const o = { name:d.name, vars:{}, dirs:{} }; d.vars.forEach((v, k) => { if (v.t === 'dir') o.dirs[k] = ser(v); else o.vars[k] = m.fmtFull(v); }); return o; };
+      const path = m.path();
+      localStorage.setItem('hp48g.v1', JSON.stringify({ home:ser(m.home), path, stack:m.stack.map(o => m.fmtFull(o)), fmt:m.fmt, angle:m.angle, coord:m.coord, base:m.base, ws:m.ws, flags:[...m.flags], plot:m.plot, menu:[this.menuName, this.page] }));
+    } catch (e) {}
+  }
+  restore(){
+    try {
+      const raw = localStorage.getItem('hp48g.v1'); if (!raw) return; const s = JSON.parse(raw); const m = this.m;
+      m.angle = s.angle; m.coord = s.coord; m.base = s.base; m.ws = s.ws; m.fmt = s.fmt; m.flags = new Set(s.flags); Object.assign(m.plot, s.plot);
+      const par = x => parseRPL(x, m.pctx())[0];
+      const load = (o, d) => { for (const k in o.vars) d.vars.set(k, par(o.vars[k])); for (const k in o.dirs) { const nd = { t:'dir', name:k, vars:new Map(), parent:d }; d.vars.set(k, nd); load(o.dirs[k], nd); } };
+      load(s.home, m.home); let cur = m.home; for (const p of s.path.slice(1)) { const n = cur.vars.get(p); if (n && n.t === 'dir') cur = n; } m.cur = cur;
+      m.stack = s.stack.map(par); if (s.menu) { this.menuName = s.menu[0]; this.page = s.menu[1]; }
+    } catch (e) { console.warn('restore failed', e); }
+  }
+  // ---------- helpers ----------
+  vib(){ try { navigator.vibrate && navigator.vibrate(8); } catch (e) {} }
+  changed(){ this.onChange(); }
+  showErr(e){ if (e && e.rpl) this.msg = e.message; else { this.msg = 'Error: ' + (e && e.message); console.error(e); } this.beep(440, 0.08); }
+  beep(f, t){ try { this.audio = this.audio || new (window.AudioContext || window.webkitAudioContext)(); const o = this.audio.createOscillator(), g = this.audio.createGain(); o.frequency.value = f; g.gain.value = 0.05; o.connect(g); g.connect(this.audio.destination); o.start(); o.stop(this.audio.currentTime + t); } catch (e) {} }
+  // ---------- entry line ----------
+  scan(text){
+    const st = []; let inStr = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inStr) { if (ch === '\\') i++; else if (ch === '"') { inStr = false; st.pop(); } continue; }
+      if (ch === '"') { inStr = true; st.push('"'); }
+      else if (ch === "'") { if (st.includes("'")) { while (st.pop() !== "'"); } else st.push("'"); }
+      else if ('\u00ab{[('.includes(ch)) st.push(ch);
+      else if ('\u00bb}])'.includes(ch)) { const o = { '\u00bb':'\u00ab', '}':'{', ']':'[', ')':'(' }[ch]; const k = st.lastIndexOf(o); if (k >= 0) st.length = k; }
+    }
+    return st;
+  }
+  entryMode(){
+    if (!this.ed.on) return 'imm'; const st = this.scan(this.ed.text.slice(0, this.ed.cur));
+    if (st.length && st[st.length - 1] === '"') return 'str'; if (st.includes("'")) return 'alg'; return st.length ? 'prog' : 'imm';
+  }
+  startEdit(){ if (!this.ed.on) this.ed = { on:true, text:'', cur:0 }; }
+  insert(s, back){ this.startEdit(); const e = this.ed; e.text = e.text.slice(0, e.cur) + s + e.text.slice(e.cur); e.cur += s.length - (back || 0); }
+  insWord(w){
+    this.startEdit(); const e = this.ed; const prev = e.text[e.cur - 1]; const next = e.text[e.cur];
+    const pre = prev && !/[\s\u00ab{\[(]/.test(prev) ? ' ' : ''; const suf = next && !/\s/.test(next) ? ' ' : (next === undefined ? ' ' : '');
+    this.insert(pre + w + suf);
+  }
+  closers(text){ const st = this.scan(text); let s = ''; for (let i = st.length - 1; i >= 0; i--) s += { '\u00ab':' \u00bb', '{':' }', '[':' ]', '(':')', "'":"'", '"':'"' }[st[i]]; return s; }
+  // ---------- running ----------
+  runObjs(objs, pre){
+    const m = this.m; if (!(objs.length === 1 && objs[0].v === 'UNDO')) m.snapshot();
+    try { const r = m.start(objs); this.afterRun(r); }
+    catch (e) { this.showErr(e); this.halted = false; this.postRun(); }
+  }
+  afterRun(r){
+    const m = this.m;
+    if (r.halt) {
+      const q = r.req; this.halted = true;
+      if (q.type === 'halt') { if (q.prompt) this.header = q.prompt; }
+      else if (q.type === 'input') { this.ed = { on:true, text:q.init, cur:q.init.length, input:true }; this.header = q.prompt; }
+      else if (q.type === 'msgbox') { this.mode = 'msgbox'; this.msgbox = q.text; }
+      else if (q.type === 'wait') { this.waiting = true; setTimeout(() => { this.waiting = false; this.resumeProg([]); }, Math.min(q.secs, 30) * 1000); }
+      else if (q.type === 'key') { this.waitKey = true; }
+    } else { this.halted = false; if (!m.freeze) m.disp = null; m.freeze = false; }
+    this.postRun();
+  }
+  postRun(){
+    const m = this.m;
+    if (m.req) { const q = m.req; m.req = null; if (q.view === 'plot') this.openPlot(); else if (q.view === 'solvr') this.openSolvr(); }
+    m.beeps.splice(0).forEach(([f, t]) => this.beep(f, t));
+  }
+  resumeProg(vals){
+    try { const r = this.m.resume(vals); this.afterRun(r); } catch (e) { this.showErr(e); this.halted = false; this.postRun(); }
+    this.save(); this.changed();
+  }
+  runCmd(name){ this.runObjs([N(name, false)]); }
+  invoke(name){
+    const mode = this.entryMode();
+    if (this.ed.on) {
+      if (mode === 'imm') { if (!this.enter(true)) return; this.runCmd(name); }
+      else if (mode === 'alg') this.insert(OPS.has(name) ? (/^[A-Z]/.test(name) ? ' ' + name + ' ' : name) : (FN[name] || ALGFN.has(name)) ? name + '(' : name + ' ');
+      else if (mode === 'str') this.insert(name);
+      else this.insWord(name);
+    } else this.runCmd(name);
+  }
+  enter(quiet){
+    const e = this.ed; if (!e.on) { this.runCmd('DUP'); return true; }
+    let text = e.text + this.closers(e.text);
+    text = text.replace(/'([^']*)'/g, (mm, s) => { let o = 0; for (const ch of s) { if (ch === '(') o++; else if (ch === ')') o--; } return "'" + s + ')'.repeat(Math.max(0, o)) + "'"; });
+    if (!text.trim()) { this.ed = { on:false, text:'', cur:0 }; if (e.input) this.resumeProg([S('')]); return true; }
+    let objs; try { objs = parseRPL(text, this.m.pctx()); } catch (er) { this.showErr(er); return false; }
+    this.hist.unshift(e.text); this.hist.length = Math.min(this.hist.length, 30); this.hptr = -1;
+    this.ed = { on:false, text:'', cur:0 };
+    if (e.input) { this.header = null; this.resumeProg([S(e.text)]); return true; }
+    if (e.replace && this.m.stack.length) this.m.stack.pop();
+    this.runObjs(objs); return true;
+  }
+  // ---------- key dispatch ----------
+  press(id){
+    const k = KEYS[id]; if (!k) return; this.vib();
+    const wasAlpha = this.alpha, sh = k.shift ? null : this.shift;
+    if (this.mode === 'off') { if (id === 'ON') { this.mode = 'std'; } this.changed(); return; }
+    if (this.waitKey) { this.waitKey = false; this.resumeProg([R(11)]); return; }
+    this.msg = null; if (this.header && !this.halted) this.header = null;
+    if (this.m.disp && !this.halted && !this.m.freeze) this.m.disp = null;
+    if (this.modeKey(k, sh)) { this.shift = k.shift ? this.shift : null; this.save(); this.changed(); return; }
+    try { this.dispatch(k, sh); } catch (e) { this.showErr(e); }
+    if (!k.shift) this.shift = null;
+    if (k.id !== 'ALPHA' && this.alpha === 1 && k.al !== undefined && wasAlpha) this.alpha = 0;
+    else if (k.id !== 'ALPHA' && this.alpha === 1 && (k.ch !== undefined) && wasAlpha) this.alpha = 0;
+    this.save(); this.changed();
+  }
+  dispatch(k, sh){
+    const ed = this.ed;
+    // alpha letters
+    if (this.alpha && (sh === null || sh === 'L')) {
+      let ch = null;
+      if (k.al !== undefined) ch = sh === 'L' ? k.al.toLowerCase() : k.al; else if (k.ch !== undefined) ch = k.ch;
+      if (ch !== null) { this.insert(ch); return; }
+    }
+    if (k.shift) { this.shift = this.shift === k.shift ? null : k.shift; return; }
+    if (k.soft) { this.softKey(+k.a.slice(2), sh); return; }
+    let spec = sh === 'L' ? k.L : sh === 'R' ? k.R : null; let a = spec ? spec[1] : k.a;
+    if (sh && !spec) return;
+    if (this.alpha && !sh && k.ch !== undefined && a.startsWith('c:')) { this.insert(k.ch); return; }
+    const [kind, arg] = [a.slice(0, a.indexOf(':')), a.slice(a.indexOf(':') + 1)];
+    if (kind === 'c' && arg === 'CLEAR' && this.ed.on) { this.ed = { on:false, text:'', cur:0 }; return; }
+    switch (kind) {
+      case 'c': this.invoke(arg); break;
+      case 't': this.typeText(arg, k); break;
+      case 'p': this.insertPair(arg); break;
+      case 'a': this.algTemplate(arg); break;
+      case 'm': this.openMenu(arg); break;
+      case 's': this.softKey(+arg, sh); break;
+      case 'f': this[arg](sh); break;
+    }
+  }
+  typeText(t, k){
+    this.insert(t); if (t === '\u2220' || t === '\u03c0') return;
+  }
+  insertPair(p){
+    const mode = this.entryMode();
+    if (p === '""') { this.insert('""', 1); this.alpha = 2; return; }
+    const m = { '()':['()', 1], '[]':['[ ]', 2], '\u00ab\u00bb':['\u00ab \u00bb', 2], '{}':['{ }', 2], '::':['::', 1] }[p];
+    this.insert(m[0], m[1]);
+  }
+  algTemplate(t){
+    const i = t.indexOf('|'); const txt = t.replace('|', '');
+    if (this.entryMode() === 'alg') this.insert(txt, txt.length - i); else this.insert("'" + txt + "'", txt.length - i + 1);
+  }
+  // ---------- 'f:' functions ----------
+  tick(){ const e = this.ed; if (e.on && e.text[e.cur] === "'" && this.scan(e.text.slice(0, e.cur)).includes("'")) { e.cur++; return; } this.insert("''", 1); }
+  enterK(){ this.enter(); }
+  eqn(){ if (this.entryMode() === 'alg') this.insert("'", 0); else this.insert("''", 1); }
+  matrix(){ this.insert('[[ ]]', 3); }
+  chs(sh){
+    const e = this.ed; const mode = this.entryMode();
+    if (!e.on) { this.runCmd('NEG'); return; }
+    if (mode === 'prog') { this.insWord('NEG'); return; }
+    if (mode === 'alg' || mode === 'str') { this.insert('-'); return; }
+    // toggle sign of number at cursor
+    let i = e.cur; while (i > 0 && /[0-9.E]/.test(e.text[i - 1])) i--;
+    const tok = e.text.slice(i, e.cur); const ei = tok.indexOf('E');
+    if (ei >= 0) { const p = i + ei + 1; if (e.text[p] === '-') { e.text = e.text.slice(0, p) + e.text.slice(p + 1); e.cur--; } else { e.text = e.text.slice(0, p) + '-' + e.text.slice(p); e.cur++; } return; }
+    if (e.text[i - 1] === '-') { e.text = e.text.slice(0, i - 1) + e.text.slice(i); e.cur--; } else { e.text = e.text.slice(0, i) + '-' + e.text.slice(i); e.cur++; }
+  }
+  eex(){ const e = this.ed; const mode = this.entryMode(); if (mode === 'str') { this.insert('E'); return; } if (!e.on || !/[0-9.]$/.test(e.text.slice(0, e.cur))) this.insert('1E'); else this.insert('E'); }
+  del(){ const e = this.ed; if (!e.on) return; if (e.cur < e.text.length) { e.text = e.text.slice(0, e.cur) + e.text.slice(e.cur + 1); } if (!e.text) this.ed = { on:false, text:'', cur:0, input:e.input }; }
+  bksp(){
+    const e = this.ed; if (!e.on) { this.runCmd('DROP'); return; }
+    if (e.cur > 0) { e.text = e.text.slice(0, e.cur - 1) + e.text.slice(e.cur); e.cur--; }
+    if (!e.text && !e.input) this.ed = { on:false, text:'', cur:0 };
+  }
+  left(sh){ const e = this.ed; if (e.on) { e.cur = sh === 'L' ? 0 : Math.max(0, e.cur - 1); } }
+  right(sh){ const e = this.ed; if (e.on) { e.cur = sh === 'L' ? e.text.length : Math.min(e.text.length, e.cur + 1); } else if (sh === 'L') this.runCmd('SWAP'); }
+  up(){ const e = this.ed; if (e.on) { e.cur = Math.max(0, e.cur - CH_PER_LINE); return; } if (!this.m.stack.length) return; this.mode = 'istack'; this.istack = { ptr:1, off:0 }; this.savedMenu = [this.menuName, this.page]; this.menuName = 'ISTACK'; this.page = 0; }
+  down(sh){ const e = this.ed; if (e.on) { e.cur = Math.min(e.text.length, e.cur + CH_PER_LINE); return; } if (sh === 'L') this.viewTop(); }
+  view(){ this.viewTop(); }
+  alphaKey(sh){ if (sh) { this.msg = sh === 'L' ? 'USER mode not available' : 'RPN entry only'; return; } this.alpha = this.alpha === 0 ? 1 : this.alpha === 1 ? 2 : 0; }
+  user(){ } entry(){ }
+  na(){ this.msg = 'Not available in this version'; }
+  angle(){ const m = this.m; m.angle = m.angle === 'RAD' ? 'DEG' : m.angle === 'DEG' ? 'GRAD' : 'RAD'; }
+  coord(){ const m = this.m; m.coord = m.coord === 'RECT' ? 'POLAR' : 'RECT'; }
+  edit(){ const m = this.m; if (!m.stack.length) throw new HP48.RPLError('Too Few Arguments'); const t = m.fmtFull(m.peek()); this.ed = { on:true, text:t, cur:t.length, replace:true }; }
+  cmdhist(){ if (!this.hist.length) return; this.hptr = Math.min(this.hptr + 1, this.hist.length - 1); const t = this.hist[this.hptr]; this.ed = { on:true, text:t, cur:t.length }; }
+  on(){ if (this.ed.on) { this.ed = { on:false, text:'', cur:0 }; if (this.halted && this.m.haltReq && this.m.haltReq.type === 'input') { this.m.kill(); this.halted = false; } } else if (this.halted) { } this.header = this.halted ? this.header : null; this.alpha = 0; }
+  cont(){ if (this.halted) { this.header = null; this.resumeProg([]); } }
+  off(){ this.mode = 'off'; }
+  picture(){ this.openPlot(); }
+  reset(){ if (!this.resetArmed) { this.resetArmed = true; this.msg = 'Press RESET again to clear all'; return; } try { localStorage.removeItem('hp48g.v1'); } catch (e) {} this.m = new Machine(); this.ed = { on:false, text:'', cur:0 }; this.msg = 'Memory cleared'; this.resetArmed = false; }
+  // ---------- stack views ----------
+  viewTop(){
+    const m = this.m; if (!m.stack.length) throw new HP48.RPLError('Too Few Arguments'); const o = m.peek(); let lines = [];
+    if (o.t === 'mat') lines = o.v.map(r => r.map(x => HP48.fmtReal(x, m.fctx())).join(' ')); else {
+      const t = m.fmtO(o); for (let i = 0; i < t.length; i += CH_PER_LINE) lines.push(t.slice(i, i + CH_PER_LINE));
+    }
+    this.vw = { lines, off:0 }; this.mode = 'view';
+  }
+  chars(){ this.mode = 'chars'; this.charSel = { i:0 }; }
+  // ---------- mode keys ----------
+  modeKey(k, sh){
+    const id = k.id, md = this.mode;
+    if (md === 'msgbox') { if (id === 'ENTER' || id === 'ON') { this.mode = 'std'; this.resumeProg([]); } return true; }
+    if (md === 'view') {
+      if (id === 'UP') this.vw.off = Math.max(0, this.vw.off - 1); else if (id === 'DOWN') this.vw.off = Math.min(Math.max(0, this.vw.lines.length - 7), this.vw.off + 1);
+      else if (id === 'ON' || id === 'ENTER' || id === 'BKSP') this.mode = 'std'; return true;
+    }
+    if (md === 'chars') {
+      const n = CHARSET.length, c = this.charSel;
+      if (id === 'LEFT') c.i = (c.i + n - 1) % n; else if (id === 'RIGHT') c.i = (c.i + 1) % n; else if (id === 'UP') c.i = Math.max(0, c.i - 16); else if (id === 'DOWN') c.i = Math.min(n - 1, c.i + 16);
+      else if (id === 'ENTER') { this.insert(CHARSET[c.i]); this.mode = 'std'; } else if (id === 'ON') this.mode = 'std'; return true;
+    }
+    if (md === 'istack') {
+      const st = this.m.stack, is = this.istack;
+      if (k.id === 'UP') is.ptr = Math.min(st.length, is.ptr + 1); else if (k.id === 'DOWN') is.ptr = Math.max(1, is.ptr - 1);
+      else if (k.soft && !this.alpha) { this.softKey(+k.a.slice(2), sh); return true; }
+      else if (id === 'ON' || id === 'ENTER') { this.mode = 'std'; this.restoreMenu(); }
+      else if (id === 'BKSP') this.i_drop();
+      else if (id === 'NXT') return true; else { this.mode = 'std'; this.restoreMenu(); return false; }
+      if (is.ptr > is.off + 4) is.off = is.ptr - 4; if (is.ptr <= is.off) is.off = is.ptr - 1; return true;
+    }
+    if (md === 'plot') {
+      const m = this.m, p = m.plot, pt = this.plotTrace;
+      if (k.soft && !this.alpha) { this.softKey(+k.a.slice(2), sh); return true; }
+      if (id === 'ON' || id === 'ENTER') { this.p_exit(); return true; }
+      const dx = (p.xmax - p.xmin) * 0.1, dy = (p.ymax - p.ymin) * 0.1;
+      if (pt.on && (id === 'LEFT' || id === 'RIGHT')) { pt.i = Math.max(0, Math.min(130, pt.i + (id === 'LEFT' ? -1 : 1) * (sh ? 10 : 1))); return true; }
+      if (id === 'LEFT') { p.xmin -= dx; p.xmax -= dx; } else if (id === 'RIGHT') { p.xmin += dx; p.xmax += dx; } else if (id === 'UP') { p.ymin += dy; p.ymax += dy; } else if (id === 'DOWN') { p.ymin -= dy; p.ymax -= dy; } else return true;
+      try { m.drawPlot(); } catch (e) { this.showErr(e); } return true;
+    }
+    return false;
+  }
+  // ---------- istack actions ----------
+  i_echo(){ const o = this.m.stack[this.m.stack.length - this.istack.ptr]; this.mode = 'std'; this.restoreMenu(); this.insWord(this.m.fmtFull(o)); }
+  i_edit(){ const st = this.m.stack, p = this.istack.ptr; const o = st[st.length - p]; this.mode = 'std'; this.restoreMenu(); const t = this.m.fmtFull(o); this.m.stack.splice(st.length - p, 1); this.ed = { on:true, text:t, cur:t.length }; }
+  i_pick(){ const st = this.m.stack; st.push(st[st.length - this.istack.ptr]); this.istack.ptr = 1; this.istack.off = 0; }
+  i_roll(){ const st = this.m.stack; const x = st.splice(st.length - this.istack.ptr, 1)[0]; st.push(x); this.istack.ptr = 1; this.istack.off = 0; }
+  i_rolld(){ const st = this.m.stack; const x = st.pop(); st.splice(st.length - this.istack.ptr + 1, 0, x); }
+  i_drop(){ const st = this.m.stack; this.m.snapshot(); st.splice(st.length - this.istack.ptr, 1); this.istack.ptr = Math.max(1, Math.min(this.istack.ptr, st.length)); if (!st.length) { this.mode = 'std'; this.restoreMenu(); } }
+  // ---------- plot ----------
+  openPlot(){ try { if (!this.m.lookup('EQ')) this.m.pict.fill(0); this.mode = 'plot'; this.plotTrace.on = false; if (this.menuName !== 'PLOTV') this.savedMenu = [this.menuName, this.page]; this.menuName = 'PLOTV'; this.page = 0; } catch (e) { this.showErr(e); } }
+  p_exit(){ this.mode = 'std'; this.plotTrace.on = false; this.restoreMenu(); }
+  restoreMenu(){ const s = this.savedMenu || ['MTH', 0]; this.menuName = s[0]; this.page = s[1]; }
+  p_zin(){ const p = this.m.plot; const cx = (p.xmin + p.xmax) / 2, cy = (p.ymin + p.ymax) / 2, hx = (p.xmax - p.xmin) / 4, hy = (p.ymax - p.ymin) / 4; p.xmin = cx - hx; p.xmax = cx + hx; p.ymin = cy - hy; p.ymax = cy + hy; this.m.drawPlot(); }
+  p_zout(){ const p = this.m.plot; const cx = (p.xmin + p.xmax) / 2, cy = (p.ymin + p.ymax) / 2, hx = (p.xmax - p.xmin), hy = (p.ymax - p.ymin); p.xmin = cx - hx; p.xmax = cx + hx; p.ymin = cy - hy; p.ymax = cy + hy; this.m.drawPlot(); }
+  p_auto(){ this.m.autoscale(); this.m.drawPlot(); }
+  p_trace(){ this.plotTrace.on = !this.plotTrace.on; }
+  plot(){ this.runCmd('PLOT'); }
+  ptype(t){ this.m.plot.type = t; this.msg = 'Plot type: ' + t; }
+  // ---------- solver ----------
+  openSolvr(){
+    const m = this.m; const eq = m.lookup('EQ'); if (!eq) { this.msg = 'No equation (EQ)'; return; }
+    const names = []; const walk = n => { if (n.f === undefined) { if (n.t === 'name' && !names.includes(n.v) && !CONST[n.v]) names.push(n.v); } else { n.a.forEach(walk); if (!FN[n.f] && m.lookup(n.f) === undefined && false) names.push(n.f); } };
+    if (eq.t === 'alg') walk(eq.e); else if (eq.t === 'name') names.push(eq.v);
+    this.solvrVars = names; this.setMenu('SOLVR', 0);
+  }
+  // ---------- menus ----------
+  menuItems(name){
+    name = name || this.menuName; const m = this.m;
+    if (name === 'VAR') { const items = []; [...m.cur.vars].reverse().forEach(([k, v]) => items.push([k.slice(0, 5), { v:k, dir:v.t === 'dir' }])); return items; }
+    if (name === 'CST') { const c = m.lookup('CST'); const lst = c && c.t === 'list' ? c.v : [N('SIN', false), N('COS', false), N('TAN', false), N('ABS', false), N('IP', false), N('FP', false)]; return lst.map(o => { const nm = o.t === 'name' ? o.v : m.fmtFull(o); return [nm.slice(0, 5), { v:nm }]; }); }
+    if (name === 'SOLVR') { const it = (this.solvrVars || []).map(v => [v, { s:v }]); it.push(['EXPR=', { s:null }]); return it; }
+    if (name.startsWith('U:')) return UNIT_CATS[name.slice(2)].map(u => [u, { u }]);
+    const def = MENUS[name] || []; return def.map(x => Array.isArray(x) ? x : [x, x]);
+  }
+  pages(){ return Math.max(1, Math.ceil(this.menuItems().length / 6)); }
+  openMenu(name){ if (this.mode === 'istack' || this.mode === 'plot') return; if (this.menuName === name && name !== 'MTH') { this.setMenu(name, 0); return; } this.setMenu(name, 0); }
+  setMenu(name, page, keepPrev){ if (!keepPrev && this.mode === 'std' && name !== this.menuName) this.prevMenu = [this.menuName, this.page]; this.menuName = name; this.page = page || 0; }
+  next(){ if (this.mode !== 'std' && this.mode !== 'plot' && this.mode !== 'istack') return; if (this.ed.on === false && this.mode === 'std' || true) this.page = (this.page + 1) % this.pages(); }
+  prev(){ this.page = (this.page + this.pages() - 1) % this.pages(); }
+  lastmenu(){ const p = this.prevMenu; this.prevMenu = [this.menuName, this.page]; this.menuName = p[0]; this.page = p[1]; }
+  softKey(i, sh){
+    const it = this.menuItems()[this.page * 6 + i]; if (!it) return;
+    const [label, spec] = it; const m = this.m;
+    if (typeof spec === 'string') {
+      const c = spec[0];
+      if (spec.startsWith('M:')) { this.setMenu(spec.slice(2), 0); return; }
+      if (c === '~') { this.insertTemplate(spec.slice(1)); return; }
+      if (c === '@') { const [fn, arg] = spec.slice(1).split(':'); this[fn](arg); return; }
+      if (c === 'a' && spec[1] === ':') { this.algTemplate(spec.slice(2)); return; }
+      this.invoke(spec); return;
+    }
+    if (spec.k) { const o = parseRPL(spec.k, m.pctx())[0]; if (this.ed.on) this.enter(true); m.snapshot(); m.push(o); return; }
+    if (spec.u) { this.pressUnit(spec.u, sh); return; }
+    if (spec.s !== undefined) { this.solvrKey(spec.s, sh); return; }
+    if (spec.v) { this.varKey(spec.v, sh); return; }
+  }
+  insertTemplate(t){
+    const i = t.indexOf('|'); const mode = this.entryMode();
+    if (i < 0) { this.insWord(t); return; }
+    const txt = t.replace('|', ''); if (mode === 'imm') { this.insert('\u00ab ' + txt + ' \u00bb', txt.length - i + 2); } else this.insert(txt, txt.length - i);
+  }
+  varKey(nm, sh){
+    const m = this.m; const mode = this.entryMode();
+    if (this.ed.on && mode !== 'imm') { this.insWord(nm); return; }
+    if (this.ed.on) { if (!this.enter(true)) return; }
+    if (sh === 'L') { this.runObjs([N(nm, true), N('STO', false)]); }
+    else if (sh === 'R') { this.runObjs([N(nm, true), N('RCL', false)]); }
+    else this.runObjs([N(nm, false)]);
+  }
+  solvrKey(v, sh){
+    const m = this.m; if (this.ed.on) { if (!this.enter(true)) return; }
+    if (v === null) { const eq = m.lookup('EQ'); m.snapshot(); m.push(eq); return; }
+    if (sh === 'L') {
+      const eq = m.lookup('EQ'); const g = m.lookup(v); const g0 = g && g.t === 'real' ? g.v : 0;
+      m.snapshot(); const r = m.root(eq, v, g0); m.store(v, R(r)); m.push(TG(v, R(r))); this.header = v + ': ' + HP48.fmtReal(r, m.fctx()); return;
+    }
+    if (sh === 'R') { const x = m.lookup(v); if (!x) throw new HP48.RPLError('Undefined Name'); m.push(TG(v, x)); return; }
+    const top = m.stack[m.stack.length - 1];
+    if (top && (top.t === 'real' || top.t === 'unit')) { m.snapshot(); m.store(v, m.pop()); this.header = v + ': ' + m.fmtO(m.lookup(v)); }
+    else { const x = m.lookup(v); if (x) { m.push(TG(v, x)); } else throw new HP48.RPLError('Undefined Name'); }
+  }
+  pressUnit(u, sh){
+    const m = this.m; const ul = parseUnit(u);
+    if (this.ed.on) { const e = this.ed; if (this.entryMode() !== 'imm') { this.insert('_' + u); return; } const prev = e.text[e.cur - 1]; this.insert(/[0-9.]/.test(prev || '') ? '_' + u : (prev === '_' ? u : '1_' + u)); return; }
+    m.snapshot(); const uo = U(1, ul);
+    if (!m.stack.length) { m.push(uo); return; }
+    const top = m.pop();
+    if (sh === 'L') { if (top.t !== 'unit') throw new HP48.RPLError('Bad Argument Type'); m.push(convertUnit(top, uo)); }
+    else if (sh === 'R') m.push(top.t === 'unit' || top.t === 'real' ? FN['/']([top, uo]) : top);
+    else if (top.t === 'real') m.push(U(top.v, ul)); else m.push(FN['*']([top, uo]));
+  }
+  // ---------- snapshot for UI ----------
+  screen(){
+    const m = this.m; return { stack:m.stack };
+  }
+}
+
+// ===== LCD renderer =====
+class LCD {
+  constructor(canvas, calc){
+    this.cv = canvas; this.calc = calc; canvas.width = LCDW; canvas.height = LCDH; this.cx = canvas.getContext('2d');
+    this.buf = new Uint8Array(LCDW * LCDH); this.img = this.cx.createImageData(LCDW, LCDH);
+  }
+  px(x, y, v){ if (x >= 0 && x < LCDW && y >= 0 && y < LCDH) this.buf[y * LCDW + x] = v === undefined ? 1 : v; }
+  rect(x, y, w, h, v){ for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.px(x + i, y + j, v); }
+  t5(x, y, s, inv){
+    for (const ch of s) { const g = glyph5(ch); if (inv) this.rect(x - 1, y - 1, 7, 9, 1); for (let c = 0; c < 5; c++) for (let r = 0; r < 8; r++) if (g[c] & (1 << r)) this.px(x + c, y + r, inv ? 0 : 1); x += 6; }
+    return x;
+  }
+  t3(x, y, s, inv){
+    for (const chr of s) { const ch = chr.toUpperCase(); const g = F3[ch] || F3[chr]; if (g) for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) if (g[r] & (4 >> c)) this.px(x + c, y + r, inv ? 0 : 1); x += 4; }
+    return x;
+  }
+  w3(s){ return s.length * 4 - 1; }
+  menuLabel(x0, x1, label, inv){
+    this.rect(x0, 62, x1 - x0, 9, inv ? 1 : 0); this.rect(x0, 62, x1 - x0 - (x0 === 0 ? 0 : 0), 1, 1); this.rect(x0, 62, 1, 9, 1); if (x1 >= LCDW - 1) this.rect(LCDW - 1, 62, 1, 9, 1);
+    const small = /[a-z\u00b0\u00c5]/.test(label) && label.length <= 3;
+    if (small) { const w = label.length * 6 - 1; this.t5(x0 + Math.floor((x1 - x0 - w) / 2) + 1, 63, label, inv); }
+    else { const l = label.slice(0, 5); const w = this.w3(l); this.t3(x0 + Math.floor((x1 - x0 - w) / 2) + 1, 65, l, inv); }
+  }
+  render(){
+    const c = this.calc, m = c.m, buf = this.buf; buf.fill(0);
+    const fc = m.fctx();
+    if (c.mode === 'off') return this.flush();
+    if (c.mode === 'plot') {
+      for (let y = 0; y < 64; y++) for (let x = 0; x < 131; x++) if (m.pict[y * 131 + x]) buf[y * LCDW + x] = 1;
+      this.menuRow(true);
+      if (c.plotTrace.on) {
+        const p = m.plot; const x = p.xmin + c.plotTrace.i * (p.xmax - p.xmin) / 130; let y = NaN; try { y = m.fnOfRaw(m.lookup('EQ').t === 'list' ? m.lookup('EQ').v[0] : m.lookup('EQ'), p.indep)(x); } catch (e) {}
+        const py = isFinite(y) ? Math.round((p.ymax - y) / (p.ymax - p.ymin) * 63) : 31;
+        for (let d = -3; d <= 3; d++) { this.px(c.plotTrace.i + d, py, 1); this.px(c.plotTrace.i, py + d, 1); }
+        this.rect(0, 62, LCDW, 9, 0); this.rect(0, 62, LCDW, 1, 1);
+        this.t3(1, 65, 'X:' + HP48.fmtReal(x, { mode:'STD', n:12 }).slice(0, 12) + ' Y:' + (isFinite(y) ? HP48.fmtReal(y, { mode:'STD', n:12 }).slice(0, 12) : '?'));
+      }
+      return this.flush();
+    }
+    if (c.mode === 'view') {
+      c.vw.lines.slice(c.vw.off, c.vw.off + 7).forEach((l, i) => this.t5(2, i * 10 + 2, l)); this.menuRow(); return this.flush();
+    }
+    if (c.mode === 'chars') {
+      this.t5(2, 1, 'CHARS', false);
+      for (let i = 0; i < CHARSET.length; i++) { const x = 2 + (i % 16) * 8, y = 12 + Math.floor(i / 16) * 10; this.t5(x, y, CHARSET[i], i === c.charSel.i); }
+      return this.flush();
+    }
+    // status line
+    this.t3(1, 2, m.angle); this.t3(17, 2, m.coord === 'POLAR' ? 'R<Z' : 'XYZ');
+    if (c.halted) this.t3(60, 2, 'HALT');
+    let sx = 95; if (c.shift === 'L') { [4, 12, 31, 12, 4].forEach((b, r) => { for (let i = 0; i < 5; i++) if (b & (16 >> i)) this.px(sx + i, 1 + r, 1); }); } sx += 8;
+    if (c.shift === 'R') { [4, 6, 31, 6, 4].forEach((b, r) => { for (let i = 0; i < 5; i++) if (b & (16 >> i)) this.px(sx + i, 1 + r, 1); }); } sx += 10;
+    if (c.alpha) { this.rect(sx, 0, 9, 8, 1); this.t3(sx + 1, 1, c.alpha === 2 ? 'AA' : 'A', true); }
+    // path / header
+    let head = c.header || '{ ' + m.path().join(' ') + ' }'; if (head.length > 21) head = '\u2026' + head.slice(head.length - 20);
+    this.t5(1, 12, head);
+    this.rect(0, 21, LCDW, 1, 1);
+    // stack / edit
+    const ed = c.ed; let nl = 0; let lines = [];
+    if (ed.on) {
+      const text = ed.text; const total = Math.max(1, Math.ceil((text.length + 1) / CH_PER_LINE));
+      nl = Math.min(total, 4); const curLine = Math.floor(ed.cur / CH_PER_LINE); const first = Math.max(0, Math.min(total - nl, curLine - nl + 1));
+      for (let i = 0; i < nl; i++) lines.push([first + i, text.slice((first + i) * CH_PER_LINE, (first + i + 1) * CH_PER_LINE)]);
+    }
+    const nslots = 4 - nl; const st = m.stack; const is = c.mode === 'istack' ? c.istack : null;
+    for (let s = 0; s < nslots; s++) {
+      const lvl = (is ? is.off : 0) + (nslots - s); const y = 22 + s * 10 + 1;
+      this.t5(1, y, lvl + ':', is && is.ptr === lvl);
+      if (lvl <= st.length) {
+        const o = st[st.length - lvl]; let t = m.fmtO(o); const right = o.t === 'real' || o.t === 'cplx' || o.t === 'bin';
+        if (t.length > 19) t = t.slice(0, 18) + '\u2026';
+        const x = right ? LCDW - 1 - t.length * 6 + 1 : 14; this.t5(Math.max(13, x), y, t);
+      }
+    }
+    lines.forEach(([ln, t], i) => {
+      const y = 22 + (nslots + i) * 10 + 1; this.t5(1, y, t);
+      if (ln === Math.floor(ed.cur / CH_PER_LINE) && c.blink) { const cx = 1 + (ed.cur % CH_PER_LINE) * 6; this.rect(cx - 1, y - 1, 6, 9, 1); const ch = ed.text[ed.cur]; if (ch) { const g = glyph5(ch); for (let cc = 0; cc < 5; cc++) for (let r = 0; r < 8; r++) if (g[cc] & (1 << r)) this.px(cx + cc, y + r, 0); } }
+    });
+    if (m.disp) { this.rect(0, 0, LCDW, 62, 0); m.disp.forEach((l, i) => { if (l !== undefined) this.t5(1, i * 10 + 1, l.slice(0, 21)); }); }
+    this.menuRow();
+    if (c.mode === 'msgbox') this.box(c.msgbox + '\n\n[ OK ]');
+    else if (c.msg) this.box(c.msg, true);
+    this.flush();
+  }
+  box(text, small){
+    const lines = []; text.split('\n').forEach(l => { if (!l) lines.push(''); for (let i = 0; i < l.length; i += 19) lines.push(l.slice(i, i + 19)); });
+    const n = Math.min(lines.length, 5), h = n * 10 + 4, y0 = small ? 2 : Math.floor((62 - h) / 2);
+    this.rect(2, y0, LCDW - 4, h, 0); this.rect(2, y0, LCDW - 4, 1, 1); this.rect(2, y0 + h - 1, LCDW - 4, 1, 1); this.rect(2, y0, 1, h, 1); this.rect(LCDW - 3, y0, 1, h, 1);
+    lines.slice(0, n).forEach((l, i) => this.t5(Math.max(4, Math.floor((LCDW - l.length * 6) / 2)), y0 + 3 + i * 10, l));
+  }
+  menuRow(forcePlot){
+    const c = this.calc; const items = c.menuItems(); const pg = c.page;
+    for (let i = 0; i < 6; i++) {
+      const x0 = Math.round(i * LCDW / 6), x1 = Math.round((i + 1) * LCDW / 6); const it = items[pg * 6 + i];
+      if (!it) { continue; } this.menuLabel(x0, x1, it[0], it[1] && it[1].dir);
+    }
+  }
+  flush(){
+    const d = this.img.data; const on = [26, 28, 22, 255], off = [192, 196, 168, 255];
+    for (let i = 0; i < this.buf.length; i++) { const v = this.buf[i] ? on : off; d[i * 4] = v[0]; d[i * 4 + 1] = v[1]; d[i * 4 + 2] = v[2]; d[i * 4 + 3] = 255; }
+    this.cx.putImageData(this.img, 0, 0);
+  }
+}
+
+// ===== DOM glue =====
+(function(){
+  const calc = new Calc(); window.calc = calc;
+  const lcd = new LCD(document.getElementById('lcd'), calc); window.lcd = lcd;
+  const kb = document.getElementById('kb');
+  const lab = (spec, cls) => spec ? `<span class="${cls}">${spec[0].replace(/&/g,'&amp;')}</span>` : '';
+  ROWS.forEach((row, ri) => {
+    const rowEl = document.createElement('div'); rowEl.className = 'row r' + (ri + 1);
+    row.forEach(k => {
+      const cell = document.createElement('div'); cell.className = 'cell' + (k.span ? ' span' + k.span : '');
+      let l = '';
+      if (!k.soft) {
+        if (k.L && k.R) l = `<div class="lb two">${lab(k.L, 'l')}${lab(k.R, 'r')}</div>`;
+        else if (k.L) l = `<div class="lb one">${lab(k.L, 'l')}</div>`;
+        else if (k.R) l = `<div class="lb one">${lab(k.R, 'r')}</div>`;
+        else l = '<div class="lb"></div>';
+      }
+      let cls = 'key'; if (k.soft) cls += ' soft'; if (k.num) cls += ' num'; if (k.tri) cls += ' tri'; if (k.shift) cls += ' sh' + k.shift; if (k.id === 'ENTER') cls += ' enter';
+      let inner = k.lab || '';
+      if (k.shift) inner = `<svg viewBox="0 0 100 60"${k.shift === 'R' ? ' style="transform:scaleX(-1)"' : ''}><path d="M18 46 C18 14 78 8 86 40" stroke="#1c1c1c" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M6 38 L20 54 L36 38" fill="none" stroke="#1c1c1c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+      cell.innerHTML = l + `<button class="${cls}" data-id="${k.id}" aria-label="${k.id}"><span>${inner}</span></button>` + (k.al ? `<i class="al">${k.al}</i>` : '');
+      rowEl.appendChild(cell);
+    });
+    kb.appendChild(rowEl);
+  });
+  let activeKey = null;
+  kb.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.key'); if (!b) return; e.preventDefault();
+    b.classList.add('down'); activeKey = b; calc.press(b.dataset.id);
+  });
+  const up = () => { if (activeKey) { activeKey.classList.remove('down'); activeKey = null; } };
+  window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  const kmap = { Enter:'ENTER', Backspace:'BKSP', Delete:'DEL', Escape:'ON', ArrowUp:'UP', ArrowDown:'DOWN', ArrowLeft:'LEFT', ArrowRight:'RIGHT', '+':'ADD', '-':'SUB', '*':'MUL', '/':'DIV', '.':'DOT', ' ':'SPC', "'":'TICK' };
+  for (let i = 0; i < 10; i++) kmap[i] = 'N' + i;
+  window.addEventListener('keydown', e => { if (e.ctrlKey || e.metaKey || e.altKey) return; const id = kmap[e.key]; if (id) { e.preventDefault(); calc.press(id); } });
+  calc.onChange = () => lcd.render();
+  setInterval(() => { calc.blink = !calc.blink; if (calc.ed.on) lcd.render(); else calc.blink = true; }, 520);
+  lcd.render();
+})();
+
+</script></body></html>
